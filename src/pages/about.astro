@@ -1,0 +1,30 @@
+---
+import { getEntry, render } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+
+const settings = await getEntry('settings', 'site');
+const about = await getEntry('pages', 'about');
+if (!settings) throw new Error('Missing content/site.yaml');
+if (!about) throw new Error('Missing content/about.md');
+
+const site = settings.data;
+const { Content } = await render(about);
+---
+
+<Layout site={site} title={site.labels.about}>
+  <div class="title"><h1>{site.labels.about}</h1></div>
+  <div class="body">
+    <div class="facts"></div>
+    <div class="prose"><Content /></div>
+  </div>
+  <div class="body">
+    <div class="facts"><h2>{site.labels.contact}</h2></div>
+    <div class="prose">
+      <p>
+        <a href={`mailto:${site.email}`}>{site.email}</a><br />
+        <a href={site.github}>{site.labels.github}</a><br />
+        <a href={site.linkedin}>{site.labels.linkedin}</a>
+      </p>
+    </div>
+  </div>
+</Layout>

@@ -1,0 +1,13 @@
+# The handoff to Codex. It stays on this computer.
+/SPEC.md
+/AGENTS.md
+/reference/
+/art/
+/fonts/
+
+# Unfinished writing stays on this computer too. Move a file up one folder to post it.
+/content/writing/drafts/
+
+node_modules/
+dist/
+.astro/

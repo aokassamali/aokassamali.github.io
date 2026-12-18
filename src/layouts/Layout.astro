@@ -1,0 +1,81 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  site: CollectionEntry<'settings'>['data'];
+  title: string;
+}
+
+const { site, title } = Astro.props;
+const { labels } = site;
+const path = Astro.url.pathname;
+const tabs = site.tabs.filter((tab) => tab !== 'log' && tab !== 'writing');
+---
+
+<!doctype html>
+<html lang="en" data-ch={site.first_chapter}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} · {site.name}</title>
+    <link rel="preload" as="image" href="/art/occ.webp" crossorigin="anonymous" />
+    <link rel="preload" as="image" href="/art/skin.webp" crossorigin="anonymous" />
+    <link rel="preload" as="image" href="/art/hair.webp" crossorigin="anonymous" />
+    <link rel="stylesheet" href="/site.css" />
+  </head>
+  <body>
+    <div id="top" class:list={['page', { inner: path !== '/' }]}>
+      <div class="scene" aria-hidden="true">
+        <div class="art a-drift"></div>
+        <div class="art a-smoke"></div>
+        <div class="art a-fire"></div>
+        <div class="lion">
+          <div class="art a-occ"></div>
+          <div class="art a-skin"></div>
+          <div class="art a-hair"></div>
+          <div class="art a-light"></div>
+          <div class="art a-flame"></div>
+          <div class="art a-bloom"></div>
+          <div class="art a-blush"></div>
+          <div class="art a-line"></div>
+        </div>
+      </div>
+      <div class="wrap">
+        <header class="top">
+          <a class="name" aria-disabled="true">
+            <svg class="tile" width="54" height="54" viewBox="-2 -2 15 15" role="img" aria-label={`${site.name} in Arabic`}>
+              <path d="M10 0h1v11h-1zM0 10h9v1H0zM8 6h1v5H8zM6 6h1v5H6zM4 6h1v5H4zM2 4h1v7H2zM0 4h3v1H0z"></path>
+            </svg>
+            <span>{site.name}</span>
+          </a>
+          <nav class="nav" aria-label="Main">
+            {tabs.map((tab) => (
+              <a
+                href={tab === 'about' ? '/about/' : undefined}
+                aria-disabled={tab !== 'about' ? 'true' : undefined}
+                aria-current={path.startsWith(`/${tab}/`) ? 'page' : undefined}
+              >{labels[tab]}</a>
+            ))}
+          </nav>
+        </header>
+        <main><slot /></main>
+        <footer class="foot">
+          <a href={`mailto:${site.email}`}>{labels.email}</a>
+          <a href={site.github}>{labels.github}</a>
+          <a href={site.linkedin}>{labels.linkedin}</a>
+          <a aria-disabled="true">{labels.rss}</a>
+        </footer>
+      </div>
+      <div class="picker">
+        <div>
+          <button class="pick" type="button" disabled>
+            <svg class="tile" width="32" height="32" viewBox="-2 -2 15 15" aria-hidden="true">
+              <path d="M1 5h9v1H1z"></path>
+            </svg>
+            <span>{labels.chapter}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
