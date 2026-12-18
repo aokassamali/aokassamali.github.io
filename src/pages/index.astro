@@ -1,7 +1,7 @@
 ---
 import { getEntry, render } from 'astro:content';
 import EntryRows from '../components/EntryRows.astro';
-import { getLog, getPosts, getProjects } from '../entries';
+import { excerpt, getLog, getPosts, getProjects } from '../entries';
 import Layout from '../layouts/Layout.astro';
 
 const [settings, home, lately, log, posts, projects] = await Promise.all([
@@ -15,7 +15,7 @@ const featured = projects.filter((project) => project.body?.trim());
 const items = lately?.data.items ?? [];
 ---
 
-<Layout site={settings.data} title={settings.data.name}>
+<Layout site={settings.data} title={settings.data.name} description={excerpt(home?.rendered?.html)}>
   {Intro && <section class="intro"><Intro /></section>}
   {log.length > 0 && (
     <section class="list" id="log">

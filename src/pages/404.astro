@@ -1,0 +1,19 @@
+---
+import { getEntry } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+
+const settings = await getEntry('settings', 'site');
+if (!settings) throw new Error('Missing content/site.yaml');
+const { labels } = settings.data;
+---
+
+<Layout site={settings.data} title="404" description={labels.not_found} notFound>
+  <div class="title"><h1>404</h1></div>
+  <div class="body">
+    <div class="facts"></div>
+    <div class="prose">
+      <p>{labels.not_found}</p>
+      <p><a href="/">{labels.home}</a></p>
+    </div>
+  </div>
+</Layout>

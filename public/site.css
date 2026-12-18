@@ -43,9 +43,16 @@ body { margin: 0; }
 /* ---------- the lion: flat masks, each filled with one theme color ---------- */
 .scene { position: absolute; top: 0; right: 0; width: 1440px; aspect-ratio: 8 / 5; pointer-events: none; }
 .inner .scene { width: 1000px; }
+/* Soften the smoke where it crosses headings and smaller text. */
+@media (min-width: 701px) {
+  .inner .scene::after {
+    content: ""; position: absolute; inset: 0; opacity: .65;
+    background: linear-gradient(transparent 210px, var(--ground) 300px 460px, transparent);
+  }
+}
 .art { position: absolute; inset: 0; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
 .lion { position: absolute; top: 0; right: 0; width: 48.6111%; height: 66.6667%; transition: filter .4s; }
-.scene .a-drift { inset: auto; left: -38.8889%; top: 46.6667%; width: 138.8889%; height: 122.2222%; background: var(--smoke); opacity: calc(var(--smoke-strength) * .8); }
+.scene .a-drift { inset: auto; left: -38.8889%; top: 46.6667%; width: 138.8889%; height: 122.2222%; background: var(--smoke); opacity: calc(var(--smoke-strength) * .42); }
 .a-smoke { background: var(--smoke); opacity: var(--smoke-strength); }
 .a-fire { background: var(--fire); opacity: .72; }
 .a-occ { background: var(--ink); opacity: calc(.5 + .5 * var(--filled)); }
@@ -201,7 +208,10 @@ body { margin: 0; }
   .scene, .inner .scene { width: 390px; }
   .top { flex-direction: column; align-items: flex-start; gap: 14px; max-width: none; }
   .name { width: auto; }
-  .nav { width: 100%; max-width: 413px; justify-content: space-between; gap: 6px; font-size: clamp(16px, 4.8vw, 21px); }
+  .nav {
+    width: 100%; max-width: 413px; justify-content: space-between; gap: 6px; font-size: clamp(16px, 4.8vw, 21px);
+    background: linear-gradient(transparent, color-mix(in srgb, var(--ground) 72%, transparent) 30% 70%, transparent);
+  }
   .nav:has(a:nth-child(6)) { max-width: 500px; font-size: clamp(14px, 4.3vw, 21px); gap: 4px; }
   .nav:has(a:nth-child(7)) { max-width: 590px; font-size: min(3.75vw, 21px); }
   .nav:has(a:nth-child(8)) { max-width: 650px; font-size: min(3.5vw, 21px); letter-spacing: -.015em; }

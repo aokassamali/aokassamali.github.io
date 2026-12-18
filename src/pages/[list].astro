@@ -19,7 +19,7 @@ const settings = await getEntry('settings', 'site');
 if (!settings) throw new Error('Missing content/site.yaml');
 ---
 
-<Layout site={settings.data} title={list.title}>
+<Layout site={settings.data} title={list.title} description={[list.title, list.intro].filter(Boolean).join(' · ')}>
   <div class="title">
     <h1>{list.title}</h1>
     {list.intro && <p>{list.intro}</p>}

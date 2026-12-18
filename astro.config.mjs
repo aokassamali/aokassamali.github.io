@@ -1,9 +1,15 @@
 import { defineConfig } from 'astro/config';
+import { readFileSync } from 'node:fs';
+import { parse } from 'yaml';
+import sitemap from '@astrojs/sitemap';
+import { checkLinks } from './src/check-links.mjs';
 import { unified } from '@astrojs/markdown-remark';
 import remarkMath from 'remark-math';
 import remarkDirective from 'remark-directive';
 import remarkNotes from './src/remark-notes.mjs';
 import rehypeKatex from 'rehype-katex';
+
+const { address } = parse(readFileSync(new URL('./content/site.yaml', import.meta.url), 'utf8'));
 
 const listEditor = {
   name: 'local-list-editor',
@@ -23,6 +29,7 @@ const listEditor = {
 };
 
 export default defineConfig({
+  site: address,
   output: 'static',
   markdown: {
     syntaxHighlight: 'prism',
@@ -34,5 +41,14 @@ export default defineConfig({
     }),
   },
   devToolbar: { enabled: false },
-  integrations: [listEditor],
+  integrations: [
+    listEditor,
+    sitemap(),
+    {
+      name: 'check-internal-links',
+      hooks: {
+        'astro:build:done': ({ dir, logger }) => checkLinks(dir, address, logger),
+      },
+    },
+  ],
 });

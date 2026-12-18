@@ -10,6 +10,7 @@ lion_artist: { name: "Hann Yin", link: "https://www.instagram.com/hann.yin/" }
 
 labels:
   home: Home
+  not_found: "This page doesn't exist."
   lately: Lately
   all_entries: All entries
   all_posts: All posts

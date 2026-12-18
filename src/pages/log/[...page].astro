@@ -19,7 +19,7 @@ const { labels } = settings.data;
 const years = Map.groupBy(Astro.props.entries, (entry) => entry.id.slice(0, 4));
 ---
 
-<Layout site={settings.data} title={labels.log}>
+<Layout site={settings.data} title={labels.log} description={labels.log_intro}>
   <div class="title"><h1>{labels.log}</h1><p>{labels.log_intro}</p></div>
   {[...years].map(([year, entries]) => (
     <section class="list">

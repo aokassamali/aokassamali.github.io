@@ -1,5 +1,6 @@
 ---
 import { getEntry, render } from 'astro:content';
+import { excerpt } from '../entries';
 import Layout from '../layouts/Layout.astro';
 
 const settings = await getEntry('settings', 'site');
@@ -11,7 +12,7 @@ const site = settings.data;
 const { Content } = await render(about);
 ---
 
-<Layout site={site} title={site.labels.about}>
+<Layout site={site} title={site.labels.about} description={excerpt(about.rendered?.html)}>
   <div class="title"><h1>{site.labels.about}</h1></div>
   <div class="body">
     <div class="facts"></div>

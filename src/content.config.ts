@@ -24,6 +24,7 @@ const settings = defineCollection({
     lion_artist: z.strictObject({ name: text, link: z.url() }),
     labels: z.strictObject({
       home: text,
+      not_found: text,
       lately: text,
       all_entries: text,
       all_posts: text,

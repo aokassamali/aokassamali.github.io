@@ -1,6 +1,6 @@
 ---
 import { getEntry, render, type CollectionEntry } from 'astro:content';
-import { getProjects } from '../../entries';
+import { excerpt, getProjects } from '../../entries';
 import Layout from '../../layouts/Layout.astro';
 import EntryRows from '../../components/EntryRows.astro';
 import WinRate from '../../components/WinRate.astro';
@@ -32,7 +32,7 @@ const Content = project && (await render(project)).Content;
 const chart = project?.data.chart && await getEntry('runs', project.data.chart);
 ---
 
-<Layout site={settings.data} title={title}>
+<Layout site={settings.data} title={title} description={subtitle || excerpt(project?.rendered?.html)}>
   <div class="title">
     <h1>{title}</h1>
     {subtitle && <p>{subtitle}</p>}

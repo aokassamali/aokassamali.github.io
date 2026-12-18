@@ -1,6 +1,6 @@
 ---
 import { getEntry, render, type CollectionEntry } from 'astro:content';
-import { getPosts } from '../../entries';
+import { excerpt, getPosts } from '../../entries';
 import Layout from '../../layouts/Layout.astro';
 import EntryRows from '../../components/EntryRows.astro';
 import { formatDate, slug } from '../../journal.mjs';
@@ -36,13 +36,15 @@ if (!settings) throw new Error('Missing content/site.yaml');
 const { labels } = settings.data;
 const { post, posts, topics, topic } = Astro.props;
 const title = post?.data.title ?? (topic ? labels.writing + ' · ' + topic : labels.writing);
+const description = post ? excerpt(post.rendered?.html)
+  : [title, ...(posts ?? []).slice(0, 3).map((item) => item.data.title)].join(' · ');
 const rendered = post && await render(post);
 const Content = rendered?.Content;
 const sections = rendered?.headings ?? [];
 const minutes = post?.data.minutes ?? Math.ceil((post?.body?.trim().split(/\s+/).length ?? 0) / 200);
 ---
 
-<Layout site={settings.data} title={title} isPost={!!post}>
+<Layout site={settings.data} title={title} description={description} isPost={!!post}>
   {posts && (
     <div class="title">
       <h1>{labels.writing}</h1>

@@ -33,9 +33,10 @@ const days = Map.groupBy(items, (item) => item.date);
 const dateFormat = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
 const title = settings.data.labels.library;
 const pageTitle = active === 'all' ? title : `${title} · ${filters.find(([key]) => key === active)?.[1]}`;
+const description = [pageTitle, ...items.slice(0, 3).map((item) => item.title)].join(' · ');
 ---
 
-<Layout site={settings.data} title={pageTitle}>
+<Layout site={settings.data} title={pageTitle} description={description}>
   <div class="title">
     <h1>{title}</h1>
     <nav class="filters" aria-label={title}>
