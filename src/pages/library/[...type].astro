@@ -51,7 +51,10 @@ const pageTitle = active === 'all' ? title : `${title} · ${filters.find(([key])
         <div class="row">
           <span class="label">{item.type}</span>
           <div class="what">
-            <a href={item.url}>{item.title}</a>
+            <div>
+              <a href={item.url}>{item.title}</a>
+              {!!item.subjects?.length && <div class="subjects meta">{item.subjects.join(' · ')}</div>}
+            </div>
             {item.note && <span class="side">{item.note}</span>}
           </div>
         </div>

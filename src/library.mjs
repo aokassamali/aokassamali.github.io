@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { z } from 'astro/zod';
 
 const text = z.string().trim().min(1);
-const webLink = z.string().trim().refine((value) => {
+export const webLink = z.string().trim().refine((value) => {
   if (!/^https?:\/\/[^\s/]/i.test(value) || /[\s\\]/.test(value) || !URL.canParse(value)) return false;
   const url = new URL(value);
   return !url.username && !url.password;
@@ -12,6 +12,7 @@ export const entry = z.strictObject({
   url: webLink,
   type: z.enum(['paper', 'video', 'article', 'book']),
   title: text,
+  subjects: z.array(text).optional(),
   note: text.optional(),
 });
 
@@ -28,17 +29,19 @@ export function readLibrary() {
 }
 
 // Match common alternate links without rewriting the URL the reader will open.
-function identify(value) {
+export function identify(value) {
   const url = new URL(value);
   const host = url.hostname.replace(/^(www|m)\./, '');
   if (host === 'youtube.com' || host === 'youtu.be') {
     const id = host === 'youtu.be' ? url.pathname.slice(1) :
       url.searchParams.get('v') || url.pathname.match(/^\/(?:shorts|embed|live)\/([^/]+)/)?.[1];
-    if (id) return { key: 'youtube:' + id, type: 'video' };
+    if (id) return { key: 'youtube:' + id, type: 'video', youtube: id };
   }
-  if (host === 'arxiv.org') {
-    const id = url.pathname.match(/^\/(?:abs|pdf|html)\/(.+)/)?.[1];
-    if (id) return { key: 'arxiv:' + id.replace(/\.pdf$/i, ''), type: 'paper' };
+  const arxiv = host === 'arxiv.org'
+    ? url.pathname.match(/^\/(?:abs|pdf|html)\/(.+?)(?:\.pdf)?\/?$/i)?.[1]
+    : host === 'doi.org' && url.pathname.match(/^\/10\.48550\/arxiv\.(.+)$/i)?.[1];
+  if (arxiv && /^(?:\d{4}\.\d{4,5}|[a-z.-]+\/\d{7})(?:v\d+)?$/i.test(arxiv)) {
+    return { key: 'arxiv:' + arxiv, type: 'paper', arxiv };
   }
   let type = 'article';
   if (['youtube.com', 'youtu.be', 'vimeo.com', 'player.vimeo.com'].includes(host)) type = 'video';

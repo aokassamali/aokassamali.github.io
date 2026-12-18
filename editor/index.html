@@ -33,10 +33,15 @@
     input, select, textarea { width: 100%; background: var(--ground); border: 1px solid var(--meta); padding: 9px 12px; border-radius: 3px; }
     input:focus, select:focus, textarea:focus { outline: 2px solid var(--head); outline-offset: 2px; }
     textarea { display: block; margin-top: 12px; resize: vertical; font-size: 18px; }
-    .link-row { display: grid; grid-template-columns: auto 136px minmax(0, 1.5fr) minmax(0, 1fr); align-items: center; gap: 6px 14px; padding: 16px 0; border-bottom: 1px solid var(--rule); }
+    .link-row { display: grid; grid-template-columns: auto 136px minmax(0, 1fr) minmax(0, .8fr); align-items: center; gap: 10px 14px; padding: 18px 0; border-bottom: 1px solid var(--rule); }
+    .link-row .link-title { grid-column: 3 / -1; }
+    .link-row .subjects { grid-column: 2 / 4; }
+    .link-row .subjects[hidden] + input { grid-column: 2 / -1; }
     .link-row a { grid-column: 2 / -1; font-size: 16px; overflow-wrap: anywhere; }
     .link-row input, .link-row select { font-size: 18px; }
-    .link-row input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--head); }
+    input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--head); }
+    .lookup { display: flex; align-items: center; gap: 8px; color: var(--meta); font-size: 18px; margin-top: 14px; }
+    #lookup-status { display: block; }
     .link-row:has(input[type=checkbox]:not(:checked)) { opacity: .6; }
     #links-summary { margin-top: 18px; }
     #batch .actions { margin-top: 18px; }
@@ -121,11 +126,13 @@
       </div>
       <small>Paste one link or several, separated by spaces or new lines.</small>
       <textarea id="links" rows="4" spellcheck="false" placeholder="https://…" required></textarea>
+      <label class="lookup"><input type="checkbox" id="lookup" checked> Look up titles and paper subjects on the linked sites</label>
       <div class="actions" id="review-actions">
         <button class="primary" type="button" id="review" disabled>Review links</button>
       </div>
       <p class="status" id="links-summary" role="status"></p>
       <div id="selection" hidden>
+        <small id="lookup-status" role="status"></small>
         <small>Uncheck links to skip them. A blank title uses the URL. Saved links will appear on the site when you publish.</small>
         <div class="actions">
           <button class="primary" id="save-links">Save links</button>
@@ -142,7 +149,8 @@
           <option value="article">Article</option>
           <option value="book">Book</option>
         </select>
-        <input type="text" placeholder="Title (optional)">
+        <input class="link-title" type="text" placeholder="Title (optional)">
+        <input class="subjects" type="text" placeholder="Paper subjects (separate with semicolons)" hidden>
         <input type="text" placeholder="Note (optional)">
         <a target="_blank" rel="noreferrer"></a>
       </div>
@@ -240,6 +248,10 @@
     const rows = byId('link-rows');
     const summary = byId('links-summary');
     const saveLinks = byId('save-links');
+    const lookup = byId('lookup');
+    const progress = byId('lookup-status');
+    let lookupRun = 0;
+    let lookingUp = false;
 
     function showTab(library) {
       byId('workspace').hidden = library;
@@ -291,6 +303,8 @@
     window.onhashchange = () => showTab(location.hash === '#library');
 
     function resetReview() {
+      lookupRun++;
+      lookingUp = false;
       byId('review').disabled = !links.value.trim();
       byId('selection').hidden = true;
       saveLinks.disabled = true;
@@ -312,10 +326,46 @@
 
     function updateSelection() {
       const count = rows.querySelectorAll('input:checked').length;
-      saveLinks.disabled = count === 0;
+      saveLinks.disabled = lookingUp || count === 0;
       saveLinks.textContent = count === 1 ? 'Save 1 link' : 'Save ' + count + ' links';
     }
     rows.onchange = updateSelection;
+
+    async function fillDetails() {
+      const run = ++lookupRun;
+      progress.textContent = '';
+      lookingUp = false;
+      updateSelection();
+      if (!lookup.checked || byId('selection').hidden) return;
+      if (!connected) {
+        progress.textContent = 'Connect this browser to look up titles and subjects.';
+        return;
+      }
+      const pending = [...rows.children].filter((row) => !row.dataset.lookedUp && row.querySelector('input').checked);
+      lookingUp = true;
+      updateSelection();
+      for (let i = 0; i < pending.length; i += 20) {
+        progress.textContent = 'Looking up titles and subjects… Uncheck lookup to skip.';
+        const group = pending.slice(i, i + 20);
+        const urls = group.map((row) => row.querySelector('a').textContent);
+        const details = await request('metadata', { urls }).catch(() => []);
+        if (run !== lookupRun) return;
+        group.forEach((row, index) => {
+          const { title, subjects } = details[index] || {};
+          const label = row.querySelector('.link-title');
+          const topics = row.querySelector('.subjects');
+          if (title && !label.dataset.edited) label.value = title;
+          if (subjects?.length && !topics.dataset.edited) topics.value = subjects.join('; ');
+          if (title) row.dataset.lookedUp = 'yes';
+        });
+      }
+      lookingUp = false;
+      const missing = [...rows.querySelectorAll('.link-title')].some((field) => !field.value.trim());
+      progress.textContent = missing ? 'Some titles were unavailable. You can enter them below.' : '';
+      updateSelection();
+    }
+    lookup.onchange = fillDetails;
+    rows.oninput = (event) => { event.target.dataset.edited = 'yes'; };
     byId('review').onclick = async () => {
       const text = links.value;
       byId('review').disabled = true;
@@ -326,18 +376,21 @@
         rows.replaceChildren(...items.map(({ url, type }) => {
           if (previous.has(url)) return previous.get(url);
           const row = byId('link-row').content.firstElementChild.cloneNode(true);
-          const [include, kind, label, extra, link] = row.children;
+          const [include, kind, label, subjects, extra, link] = row.children;
           include.setAttribute('aria-label', 'Save ' + url);
           kind.setAttribute('aria-label', 'Type for ' + url);
           label.setAttribute('aria-label', 'Title for ' + url);
+          subjects.setAttribute('aria-label', 'Paper subjects for ' + url + ', separated by semicolons');
           extra.setAttribute('aria-label', 'Note for ' + url);
           kind.value = type;
+          kind.onchange = () => { subjects.hidden = kind.value !== 'paper'; };
+          kind.onchange();
           link.href = link.textContent = url;
           return row;
         }));
         summary.textContent = [items.length + ' new', duplicates + (duplicates === 1 ? ' duplicate' : ' duplicates'), invalid + ' invalid'].join(' · ');
         byId('selection').hidden = !items.length;
-        updateSelection();
+        fillDetails();
       } catch (error) {
         summary.textContent = error.message;
         byId('review').disabled = !links.value.trim();
@@ -349,9 +402,13 @@
       if (byId('selection').hidden || saveLinks.disabled) return;
       if (!connected) return connect();
       const items = [...rows.querySelectorAll('input:checked')].map((checkbox) => {
-        const [, kind, label, extra, link] = checkbox.parentElement.children;
+        const [, kind, label, topics, extra, link] = checkbox.parentElement.children;
         const url = link.textContent;
-        return { url, type: kind.value, title: label.value.trim() || url, note: extra.value.trim() || undefined };
+        const subjects = [...new Set(topics.value.split(';').map((s) => s.trim()).filter(Boolean))];
+        return {
+          url, type: kind.value, title: label.value.trim() || url, note: extra.value.trim() || undefined,
+          subjects: kind.value === 'paper' && subjects.length ? subjects : undefined,
+        };
       });
       saveLinks.disabled = true;
       try {
@@ -387,6 +444,7 @@
         connection(true);
         dialog.close();
         message.textContent = 'Connected. You can now save to your local lists.';
+        if (!byId('batch').hidden) fillDetails();
         (byId('batch').hidden ? title : saveLinks).focus();
       } catch (error) { byId('pair-message').textContent = error.message; }
     };

@@ -3,7 +3,8 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from '
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { isSeq, parseDocument } from 'yaml';
-import { entry, readLibrary, uniqueLinks } from '../src/library.mjs';
+import { entry, readLibrary, uniqueLinks, webLink } from '../src/library.mjs';
+import { metadata } from './metadata.mjs';
 
 const lists = ['movies', 'tv', 'games'];
 const privateDir = join(homedir(), '.local', 'share', 'asad-site');
@@ -153,6 +154,11 @@ export default async function editor(req, res) {
       return json(200, reviewLinks(input.text));
     }
     if (!connected) return json(403, { error: 'Connect this browser before saving.' });
+    if (req.url === '/metadata') {
+      const urls = webLink.array().min(1).max(20).safeParse(input.urls);
+      if (!urls.success) return json(400, { error: 'Check the links before looking them up.' });
+      return json(200, await metadata(urls.data));
+    }
     if (req.url === '/library') {
       const result = saveLinks(input.items);
       return json(result.error ? 400 : 200, result);

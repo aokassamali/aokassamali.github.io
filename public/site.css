@@ -93,6 +93,7 @@ body { margin: 0; }
 .filters a[aria-current] { color: var(--head); text-decoration: none; }
 .library .label { text-transform: capitalize; }
 .library .what { overflow-wrap: anywhere; }
+.library .subjects { margin-top: 3px; font-size: 17px; }
 .list.open { margin-top: 70px; border-top: 1px solid var(--head); }
 .list-head { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; padding-bottom: 8px; border-bottom: 1px solid var(--head); }
 .list-head h2, .prose h2 { color: var(--head); font-size: 24px; font-weight: 800; line-height: 1.2; }
