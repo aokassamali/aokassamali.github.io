@@ -64,7 +64,7 @@ body { margin: 0; }
 .a-flame { -webkit-mask-image: url("../art/flame.webp"); mask-image: url("../art/flame.webp"); }
 .a-bloom { -webkit-mask-image: url("../art/bloom.webp"); mask-image: url("../art/bloom.webp"); }
 .a-blush { -webkit-mask-image: url("../art/blush.webp"); mask-image: url("../art/blush.webp"); }
-[data-ch="6"] .a-line { -webkit-mask-image: url("../art/line.webp"); mask-image: url("../art/line.webp"); }
+[data-ch="6"] .a-line, .a-line.loaded { -webkit-mask-image: url("../art/line.webp"); mask-image: url("../art/line.webp"); }
 
 .lion-button { position: absolute; top: 0; right: 0; width: 340px; height: 400px; z-index: 2; border: 0; padding: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .inner .lion-button { width: 238px; height: 280px; }
@@ -72,9 +72,8 @@ body { margin: 0; }
 .lion-note { position: absolute; top: min(394px, 100vh - 200px); right: 24px; width: 340px; box-sizing: border-box; z-index: 6; padding: 15px 18px 16px; background: var(--ground); border: 1px solid var(--meta); font-size: 19px; line-height: 1.4; opacity: 0; visibility: hidden; transition: opacity .2s .1s, visibility .2s .1s; }
 .inner .lion-note { top: min(276px, 100vh - 200px); }
 .page .lion-note p + p { margin-top: 6px; }
-.lion-note[data-open="yes"], .lion-button:focus-visible + .lion-note, .lion-note:focus-within { opacity: 1; visibility: visible; }
+.lion-note[data-open="yes"] { opacity: 1; visibility: visible; }
 @media (hover: hover) {
-  .lion-button:hover + .lion-note, .lion-note:hover { opacity: 1; visibility: visible; }
   .page:has(.lion-button:hover) .lion { filter: brightness(1.14); }
 }
 
@@ -151,8 +150,7 @@ body { margin: 0; }
 .picker > div { position: relative; pointer-events: auto; }
 .picker button { display: flex; align-items: center; gap: 12px; font: inherit; font-size: 18px; text-align: left; cursor: pointer; color: var(--text); }
 .pick { min-height: 46px; padding: 6px 16px 6px 6px; background: var(--ground); border: 1px solid var(--meta); }
-.pick:enabled:hover { border-color: var(--head); }
-.pick:disabled { cursor: default; }
+.pick:hover { border-color: var(--head); }
 .menu { position: absolute; right: 0; bottom: 100%; margin-bottom: 8px; padding: 6px; display: flex; flex-direction: column; width: max-content; background: var(--ground); border: 1px solid var(--meta); }
 .menu[hidden] { display: none; }
 .menu button { min-height: 44px; padding: 4px 16px 4px 6px; border: 0; background: none; }

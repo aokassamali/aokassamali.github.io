@@ -10,6 +10,15 @@ const { site, title } = Astro.props;
 const { labels } = site;
 const path = Astro.url.pathname;
 const tabs = site.tabs.filter((tab) => tab !== 'log' && tab !== 'writing');
+const chapterIcons = [
+  'M1 5h9v1H1z',
+  'M2 3h7v1H2zM1 8h9v1H1z',
+  'M1 2h9v1H1zM2 5h7v1H2zM1 8h9v1H1z',
+  'M1 2h9v8H1zM2 3v6h7V6H6V3H5v3H4V3z',
+  'M1 1h9v1H1zM4 2h1v7H4zM2 5h7v4H8V6H2zM0 9h11v1H0z',
+  'M5 0h1v2H5zM0 4h11v1H0zM3 6h1v2H3zM1 8h2v2H1zM7 6h1v2H7zM8 8h2v2H8z',
+];
+const first = site.first_chapter - 1;
 ---
 
 <!doctype html>
@@ -18,10 +27,17 @@ const tabs = site.tabs.filter((tab) => tab !== 'log' && tab !== 'writing');
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title} · {site.name}</title>
+    <script is:inline>
+      try {
+        const chapter = localStorage.getItem('chapter');
+        if (/^[1-6]$/.test(chapter)) document.documentElement.dataset.ch = chapter;
+      } catch {}
+    </script>
     <link rel="preload" as="image" href="/art/occ.webp" crossorigin="anonymous" />
     <link rel="preload" as="image" href="/art/skin.webp" crossorigin="anonymous" />
     <link rel="preload" as="image" href="/art/hair.webp" crossorigin="anonymous" />
     <link rel="stylesheet" href="/site.css" />
+    <script is:inline src="/site.js" defer></script>
   </head>
   <body>
     <div id="top" class:list={['page', { inner: path !== '/' }]}>
@@ -38,6 +54,13 @@ const tabs = site.tabs.filter((tab) => tab !== 'log' && tab !== 'writing');
           <div class="art a-bloom"></div>
           <div class="art a-blush"></div>
           <div class="art a-line"></div>
+        </div>
+      </div>
+      <div class="lion-info">
+        <button class="lion-button" type="button" aria-label={labels.about_lion} aria-controls="lion-note" aria-expanded="false"></button>
+        <div class="lion-note" id="lion-note" data-open="no" inert>
+          <p>{site.lion_note}</p>
+          <p>{labels.artist} <a href={site.lion_artist.link}>{site.lion_artist.name}</a></p>
         </div>
       </div>
       <div class="wrap">
@@ -68,12 +91,22 @@ const tabs = site.tabs.filter((tab) => tab !== 'log' && tab !== 'writing');
       </div>
       <div class="picker">
         <div>
-          <button class="pick" type="button" disabled>
+          <button class="pick" type="button" aria-expanded="false" aria-controls="chapters">
             <svg class="tile" width="32" height="32" viewBox="-2 -2 15 15" aria-hidden="true">
-              <path d="M1 5h9v1H1z"></path>
+              <path d={chapterIcons[first]}></path>
             </svg>
-            <span>{labels.chapter}</span>
+            <span>{labels.chapters[first]}</span>
           </button>
+          <div class="menu" id="chapters" role="group" aria-label={labels.choose_chapter} hidden>
+            {labels.chapters.map((name, index) => (
+              <button type="button" data-pick={index + 1} aria-pressed={index === first}>
+                <svg class="tile" data-ch={index + 1} width="32" height="32" viewBox="-2 -2 15 15" aria-hidden="true">
+                  <path d={chapterIcons[index]}></path>
+                </svg>
+                <span>{name}</span>
+              </button>
+            ))}
+          </div>
         </div>
       </div>
     </div>

@@ -27,7 +27,10 @@ const settings = defineCollection({
       github: text,
       linkedin: text,
       rss: text,
-      chapter: text,
+      about_lion: text,
+      artist: text,
+      choose_chapter: text,
+      chapters: z.array(text).length(6),
     }),
   }),
 });

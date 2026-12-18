@@ -19,4 +19,13 @@ labels:
   github: GitHub
   linkedin: LinkedIn
   rss: RSS
-  chapter: Black Cloud, Red Fire
+  about_lion: About the lion
+  artist: "Artist:"
+  choose_chapter: Choose a chapter
+  chapters:
+    - Black Cloud, Red Fire
+    - Yellow Sand, Desolate Dusk
+    - White Snow, Ice Cold
+    - Rosy Cheeks, Gray Hair
+    - Golden Child, Crimson Blood
+    - Unfinished
