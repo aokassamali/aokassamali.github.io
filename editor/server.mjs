@@ -5,6 +5,9 @@ import { join } from 'node:path';
 import { isSeq, parseDocument } from 'yaml';
 import { entry, readLibrary, uniqueLinks, webLink } from '../src/library.mjs';
 import { metadata } from './metadata.mjs';
+import { logCount } from '../src/journal.mjs';
+import { addLog, changeDraft, listDrafts } from './journal.mjs';
+import { importDocument } from './import.mjs';
 
 const lists = ['movies', 'tv', 'games'];
 const privateDir = join(homedir(), '.local', 'share', 'asad-site');
@@ -92,7 +95,7 @@ function saveLinks(input) {
   return { saved: items.length, duplicates, count: data.items.length };
 }
 
-export default async function editor(req, res) {
+export default async function editor(req, res, refreshContent) {
   const json = (status, body) => {
     res.writeHead(status, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify(body));
@@ -114,9 +117,27 @@ export default async function editor(req, res) {
     const connected = authorized(req.headers['x-editor-key']);
     if (req.method === 'GET' && req.url === '/lists') {
       const entries = lists.map((id) => ({ id, ...readList(id).data }));
-      return json(200, { connected, lists: entries, libraryCount: readLibrary().data.items.length });
+      return json(200, { connected, lists: entries, libraryCount: readLibrary().data.items.length, logCount: logCount() });
     }
-    if (req.method !== 'POST' || origin !== 'http://' + host || req.headers['content-type'] !== 'application/json') {
+    if (req.method !== 'POST' || origin !== 'http://' + host) {
+      return json(403, { error: 'Open the editor in its own local tab.' });
+    }
+    if (req.url === '/import') {
+      if (!connected) return json(403, { error: 'Connect this browser before importing.' });
+      if (req.headers['content-type'] !== 'application/octet-stream' || !req.headers['x-document-name']) {
+        return json(400, { error: 'Choose a document to import.' });
+      }
+      const chunks = [];
+      let size = 0;
+      for await (const chunk of req) {
+        size += chunk.length;
+        if (size > 16 * 1024 * 1024) return json(413, { error: 'Choose a document under 16 MB.' });
+        chunks.push(chunk);
+      }
+      const result = await importDocument(decodeURIComponent(req.headers['x-document-name']), Buffer.concat(chunks));
+      return json(result.error ? 400 : 200, result);
+    }
+    if (req.headers['content-type'] !== 'application/json') {
       return json(403, { error: 'Open the editor in its own local tab.' });
     }
     let body = '';
@@ -133,7 +154,7 @@ export default async function editor(req, res) {
       if (!pairing || Date.now() > pairing.expires) {
         pairing = { code: String(randomInt(100000, 1000000)), expires: Date.now() + 300000, tries: 5 };
       }
-      console.log('\nList editor code (valid for five minutes)  ' + pairing.code + '\n');
+      console.log('\nSite editor code (valid for five minutes)  ' + pairing.code + '\n');
       return json(200, {});
     }
     if (req.url === '/connect') {
@@ -154,6 +175,14 @@ export default async function editor(req, res) {
       return json(200, reviewLinks(input.text));
     }
     if (!connected) return json(403, { error: 'Connect this browser before saving.' });
+    if (req.url === '/drafts') return json(200, listDrafts());
+    if (req.url === '/draft' || req.url === '/publish' || req.url === '/log') {
+      const result = req.url === '/log' ? addLog(input) : changeDraft(input, req.url === '/publish');
+      if (result.error) return json(400, result);
+      // Wait until Astro has picked up the new route before showing a preview link.
+      await refreshContent();
+      return json(200, result);
+    }
     if (req.url === '/metadata') {
       const urls = webLink.array().min(1).max(20).safeParse(input.urls);
       if (!urls.success) return json(400, { error: 'Check the links before looking them up.' });
@@ -167,6 +196,7 @@ export default async function editor(req, res) {
     const error = addEntry(input);
     return error ? json(400, { error }) : json(200, {});
   } catch (error) {
+    if (req.url === '/import') return json(400, { error: 'Could not import this document.' });
     console.error(error);
     json(400, { error: 'Could not process the list. Check the terminal for details.' });
   }

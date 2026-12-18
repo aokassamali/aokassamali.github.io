@@ -1,0 +1,39 @@
+---
+import { getEntry, render, type CollectionEntry } from 'astro:content';
+import { getLog } from '../../entries';
+import Layout from '../../layouts/Layout.astro';
+import { formatDate } from '../../journal.mjs';
+
+interface Props {
+  entries: CollectionEntry<'log'>[];
+}
+
+export async function getStaticPaths() {
+  const entries = await getLog();
+  return entries.length ? [{ params: { page: undefined }, props: { entries } }] : [];
+}
+
+const settings = await getEntry('settings', 'site');
+if (!settings) throw new Error('Missing content/site.yaml');
+const { labels } = settings.data;
+const years = Map.groupBy(Astro.props.entries, (entry) => entry.id.slice(0, 4));
+---
+
+<Layout site={settings.data} title={labels.log}>
+  <div class="title"><h1>{labels.log}</h1><p>{labels.log_intro}</p></div>
+  {[...years].map(([year, entries]) => (
+    <section class="list">
+      <div class="list-head"><h2>{year}</h2></div>
+      {entries.map(async (entry) => {
+        const { Content } = await render(entry);
+        const date = entry.id.slice(0, 10);
+        return (
+          <div class="row" id={entry.id}>
+            <a class="label" href={'#' + entry.id}><time datetime={date}>{formatDate(date, false)}</time></a>
+            <div class="text"><Content /></div>
+          </div>
+        );
+      })}
+    </section>
+  ))}
+</Layout>

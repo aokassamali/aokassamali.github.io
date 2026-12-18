@@ -1,22 +1,25 @@
 ---
 import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
+import { getLog, getPosts } from '../entries';
 
 interface Props {
   site: CollectionEntry<'settings'>['data'];
   title: string;
+  isPost?: boolean;
 }
 
-const { site, title } = Astro.props;
+const { site, title, isPost } = Astro.props;
 const { labels } = site;
 const section = Astro.url.pathname.split('/')[1];
 const lists = await getCollection('lists', ({ data }) => data.groups.length > 0);
 const library = await getEntry('library', 'library');
-const tabs = site.tabs
-  .filter((tab) => tab !== 'log' && tab !== 'writing')
-  .filter((tab) => {
-    if (tab === 'library') return section === 'library' || library?.data.items.length;
-    return tab === 'about' || tab === 'projects' || lists.some((list) => list.id === tab);
-  });
+const [log, writing] = await Promise.all([getLog(), getPosts()]);
+const tabs = site.tabs.filter((tab) => {
+  if (tab === 'log') return log.length > 0;
+  if (tab === 'writing') return writing.length > 0;
+  if (tab === 'library') return section === 'library' || library?.data.items.length;
+  return tab === 'about' || tab === 'projects' || lists.some((list) => list.id === tab);
+});
 const chapterIcons = [
   'M1 5h9v1H1z',
   'M2 3h7v1H2zM1 8h9v1H1z',
@@ -34,6 +37,7 @@ const first = site.first_chapter - 1;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title} · {site.name}</title>
+    <link rel="alternate" type="application/rss+xml" title={site.name} href="/rss.xml" />
     <script is:inline>
       try {
         const chapter = localStorage.getItem('chapter');
@@ -44,7 +48,9 @@ const first = site.first_chapter - 1;
     <link rel="preload" as="image" href="/art/skin.webp" crossorigin="anonymous" />
     <link rel="preload" as="image" href="/art/hair.webp" crossorigin="anonymous" />
     <link rel="stylesheet" href="/site.css" />
+    {isPost && <link rel="stylesheet" href="/post-notes.css" />}
     <script is:inline src="/site.js" defer></script>
+    {isPost && <script is:inline src="/post-notes.js" defer></script>}
   </head>
   <body>
     <div id="top" class:list={['page', { inner: !!section }]}>
@@ -93,7 +99,7 @@ const first = site.first_chapter - 1;
           <a href={`mailto:${site.email}`}>{labels.email}</a>
           <a href={site.github}>{labels.github}</a>
           <a href={site.linkedin}>{labels.linkedin}</a>
-          <a aria-disabled="true">{labels.rss}</a>
+          <a href="/rss.xml">{labels.rss}</a>
         </footer>
       </div>
       <div class="picker">

@@ -1,0 +1,93 @@
+---
+import { getEntry, render, type CollectionEntry } from 'astro:content';
+import { getPosts } from '../../entries';
+import Layout from '../../layouts/Layout.astro';
+import { formatDate, slug } from '../../journal.mjs';
+
+type Post = CollectionEntry<'writing'>;
+interface Props {
+  post?: Post;
+  posts?: Post[];
+  topics?: [string, string][];
+  topic?: string;
+}
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  if (!posts.length) return [];
+  const names = new Map<string, string>();
+  for (const post of posts) {
+    for (const topic of post.data.topics) names.set(slug(topic), topic);
+  }
+  const topics = [...names].sort((a, b) => a[0].localeCompare(b[0]));
+  return [
+    { params: { path: undefined }, props: { posts, topics } },
+    ...topics.map(([id, topic]) => ({
+      params: { path: 'topic/' + id },
+      props: { topics, topic, posts: posts.filter((p) => p.data.topics.some((t) => slug(t) === id)) },
+    })),
+    ...posts.map((post) => ({ params: { path: post.id }, props: { post } })),
+  ];
+}
+
+const settings = await getEntry('settings', 'site');
+if (!settings) throw new Error('Missing content/site.yaml');
+const { labels } = settings.data;
+const { post, posts, topics, topic } = Astro.props;
+const title = post?.data.title ?? (topic ? labels.writing + ' · ' + topic : labels.writing);
+const rendered = post && await render(post);
+const Content = rendered?.Content;
+const sections = rendered?.headings ?? [];
+const minutes = post?.data.minutes ?? Math.ceil((post?.body?.trim().split(/\s+/).length ?? 0) / 200);
+---
+
+<Layout site={settings.data} title={title} isPost={!!post}>
+  {posts && (
+    <div class="title">
+      <h1>{labels.writing}</h1>
+      {!!topics?.length && (
+        <nav class="filters" aria-label={labels.writing}>
+          <a href="/writing/" aria-current={!topic ? 'page' : undefined}>{labels.all}</a>
+          {topics.map(([id, name]) => (
+            <a href={'/writing/topic/' + id + '/'} aria-current={topic === name ? 'page' : undefined}>{name}</a>
+          ))}
+        </nav>
+      )}
+    </div>
+  )}
+  {posts && (
+    <div class="list open writing">
+      {posts.map((item) => (
+        <div class="row">
+          <span class="label">{item.id.startsWith('drafts/') ? labels.draft : (
+            <time datetime={item.data.date}>{formatDate(item.data.date)}</time>
+          )}</span>
+          <div class="what"><a href={'/writing/' + item.id + '/'}>{item.data.title}</a></div>
+        </div>
+      ))}
+    </div>
+  )}
+  {post && Content && (
+    <article>
+      <header class="title"><h1>{post.data.title}</h1></header>
+      <div class="body">
+        <div class="facts">
+          <p><time datetime={post.data.date}>{formatDate(post.data.date)}</time></p>
+          {!!post.body?.trim() && <p>{minutes} {labels.reading_time}</p>}
+          {post.data.topics.map((name) => <p><a href={'/writing/topic/' + slug(name) + '/'}>{name}</a></p>)}
+          {sections.length >= 3 && (
+            <nav class="sections" aria-label={labels.sections}>
+              <ol>
+                {sections.map(({ slug, text }, index) => (
+                  <li><a href={'#' + slug} aria-current={index === 0 ? 'true' : undefined}>{text}</a></li>
+                ))}
+              </ol>
+            </nav>
+          )}
+        </div>
+        <div class="prose"><Content /></div>
+      </div>
+      <p class="post-top"><a href="#top">{labels.back_to_top} ↑</a></p>
+    </article>
+  )}
+</Layout>

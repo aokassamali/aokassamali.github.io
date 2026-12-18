@@ -1,6 +1,10 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { readFileSync } from 'node:fs';
+import { extractFrontmatter } from '@astrojs/markdown-remark';
+import { parse } from 'yaml';
+import { logId, postFields, slug } from './journal.mjs';
 import { librarySchema } from './library.mjs';
 
 const text = z.string().trim().min(1);
@@ -18,6 +22,14 @@ const settings = defineCollection({
     lion_note: text,
     lion_artist: z.strictObject({ name: text, link: z.url() }),
     labels: z.strictObject({
+      log: text,
+      log_intro: text,
+      writing: text,
+      sections: text,
+      draft: text,
+      all: text,
+      reading_time: text,
+      back_to_top: text,
       library: text,
       projects: text,
       movies: text,
@@ -65,4 +77,31 @@ const library = defineCollection({
   schema: librarySchema,
 });
 
-export const collections = { settings, pages, lists, library };
+const log = defineCollection({
+  loader: glob({
+    base: './content/log',
+    pattern: ['*.md', '!_*.md'],
+    generateId: ({ entry }) => logId(entry),
+  }),
+  schema: z.strictObject({}),
+});
+
+const writing = defineCollection({
+  loader: glob({
+    base: './content/writing',
+    pattern: import.meta.env.DEV ? ['*.md', 'drafts/*.md'] : '*.md',
+    generateId: ({ entry, base, data }) => {
+      // YAML dates can silently roll over (Feb 30 becomes March). Validate the original text.
+      if (data.date instanceof Date) {
+        const raw = extractFrontmatter(readFileSync(new URL(entry, base), 'utf8'));
+        data.date = parse(raw ?? '').date;
+      }
+      const id = entry.slice(0, -3).split('/').map(slug).join('/');
+      if (!id || id.endsWith('/')) throw new Error('Invalid post name in content/writing/' + entry);
+      return id;
+    },
+  }),
+  schema: postFields,
+});
+
+export const collections = { settings, pages, lists, library, log, writing };
