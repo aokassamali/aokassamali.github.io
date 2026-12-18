@@ -9,6 +9,9 @@
 # Unfinished writing stays on this computer too. Move a file up one folder to post it.
 /content/writing/drafts/
 
+# The Log skips local examples and notes whose names start with an underscore.
+/content/log/_*.md
+
 node_modules/
 dist/
 .astro/

@@ -6,5 +6,340 @@
     "article": "Articles",
     "book": "Books"
   },
-  "items": []
+  "items": [
+    {
+      "url": "https://karpathy.github.io/2015/05/21/rnn-effectiveness/",
+      "type": "article",
+      "title": "The Unreasonable Effectiveness of Recurrent Neural Networks",
+      "by": "Karpathy",
+      "subjects": [
+        "Foundations"
+      ],
+      "note": "Ingested",
+      "date": "2026-12-18"
+    },
+    {
+      "url": "https://colah.github.io/posts/2015-08-Understanding-LSTMs/",
+      "type": "article",
+      "title": "Understanding LSTM Networks",
+      "by": "Olah",
+      "subjects": [
+        "Foundations"
+      ],
+      "note": "Ingested",
+      "date": "2026-12-18"
+    },
+    {
+      "url": "https://arxiv.org/abs/1409.2329",
+      "type": "paper",
+      "title": "Recurrent Neural Network Regularization",
+      "by": "Zaremba",
+      "subjects": [
+        "Foundations"
+      ],
+      "note": "Ingested",
+      "date": "2026-12-18"
+    },
+    {
+      "url": "https://proceedings.neurips.cc/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html",
+      "type": "paper",
+      "title": "ImageNet Classification with Deep CNNs (AlexNet)",
+      "by": "Krizhevsky",
+      "subjects": [
+        "Foundations"
+      ],
+      "date": "2026-12-18"
+    },
+    {
+      "url": "https://arxiv.org/abs/1512.03385",
+      "type": "paper",
+      "title": "Deep Residual Learning for Image Recognition (ResNet)",
+      "by": "He",
+      "subjects": [
+        "Foundations"
+      ],
+      "date": "2026-12-18"
+    },
+    {
+      "url": "https://arxiv.org/abs/1603.05027",
+      "type": "paper",
+      "title": "Identity Mappings in Deep Residual Networks",
+      "by": "He",
+      "subjects": [
+        "Foundations"
+      ],
+      "date": "2026-12-18"
+    },
+    {
+      "url": "https://arxiv.org/abs/1511.07122",
+      "type": "paper",
+      "title": "Multi-Scale Context Aggregation by Dilated Convolutions",
+      "by": "Yu",
+      "subjects": [
+        "Foundations"
+      ],
+      "date": "2026-12-18"
+    },
+    {
+      "url": "https://arxiv.org/abs/1409.3215",
+      "type": "paper",
+      "title": "Sequence to Sequence Learning with Neural Networks",
+      "by": "Sutskever",
+      "subjects": [
+        "Sequence modeling and transformers"
+      ],
+      "date": "2026-12-18"
+    },
+    {
+      "url": "https://arxiv.org/abs/1409.0473",
+      "type": "paper",
+      "title": "Neural Machine Translation by Jointly Learning to Align and Translate",
+      "by": "Bahdanau",
+      "subjects": [
+        "Sequence modeling and transformers"
+      ],
+      "date": "2026-12-18"
+    },
+    {
+      "url": "https://arxiv.org/abs/1706.03762",
+      "type": "paper",
+      "title": "Attention Is All You Need",
+      "by": "Vaswani",
+      "subjects": [
+        "Sequence modeling and transformers",
+        "Computation and Language",
+        "Machine Learning"
+      ],
+      "date": "2026-12-18"
+    },
+    {
+      "url": "https://aclanthology.org/W18-2509/",
+      "type": "paper",
+      "title": "The Annotated Transformer",
+      "by": "Rush",
+      "subjects": [
+        "Sequence modeling and transformers"
+      ],
+      "date": "2026-12-18"
+    },
+    {
+      "url": "https://arxiv.org/abs/1506.03134",
+      "type": "paper",
+      "title": "Pointer Networks",
+      "by": "Vinyals",
+      "subjects": [
+        "Sequence modeling and transformers"
+      ],
+      "date": "2026-12-18"
+    },
+    {
+      "url": "https://arxiv.org/abs/1511.06391",
+      "type": "paper",
+      "title": "Order Matters: Sequence to Sequence for Sets",
+      "by": "Vinyals",
+      "subjects": [
+        "Sequence modeling and transformers"
+      ],
+      "date": "2026-12-18"
+    },
+    {
+      "url": "https://arxiv.org/abs/1406.2661",
+      "type": "paper",
+      "title": "Generative Adversarial Networks",
+      "by": "Goodfellow",
+      "subjects": [
+        "Generative modeling and memorization"
+      ],
+      "date": "2026-12-18"
+    },
+    {
+      "url": "https://arxiv.org/abs/1611.02731",
+      "type": "paper",
+      "title": "Variational Lossy Autoencoder",
+      "by": "Chen",
+      "subjects": [
+        "Generative modeling and memorization"
+      ],
+      "date": "2026-12-18"
+    },
+    {
+      "url": "https://arxiv.org/abs/1410.5401",
+      "type": "paper",
+      "title": "Neural Turing Machines",
+      "by": "Graves",
+      "subjects": [
+        "Memory, symbols and meta-learning"
+      ],
+      "date": "2026-12-18"
+    },
+    {
+      "url": "https://proceedings.mlr.press/v48/santoro16.html",
+      "type": "paper",
+      "title": "Meta-Learning with Memory-Augmented Neural Networks",
+      "by": "Santoro",
+      "subjects": [
+        "Memory, symbols and meta-learning"
+      ],
+      "date": "2026-12-18"
+    },
+    {
+      "url": "https://www.cs.princeton.edu/~bl8144/papers/LakeEtAl2015Science.pdf",
+      "type": "paper",
+      "title": "Human-Level Concept Learning through Probabilistic Program Induction",
+      "by": "Lake",
+      "subjects": [
+        "Memory, symbols and meta-learning"
+      ],
+      "date": "2026-12-18"
+    },
+    {
+      "url": "https://arxiv.org/abs/1706.01427",
+      "type": "paper",
+      "title": "A Simple Neural Network Module for Relational Reasoning",
+      "by": "Santoro",
+      "subjects": [
+        "Memory, symbols and meta-learning"
+      ],
+      "date": "2026-12-18"
+    },
+    {
+      "url": "https://arxiv.org/abs/1806.01822",
+      "type": "paper",
+      "title": "Relational Recurrent Neural Networks",
+      "by": "Santoro",
+      "subjects": [
+        "Memory, symbols and meta-learning"
+      ],
+      "date": "2026-12-18"
+    },
+    {
+      "url": "https://arxiv.org/abs/1703.05175",
+      "type": "paper",
+      "title": "Prototypical Networks for Few-Shot Learning",
+      "by": "Snell",
+      "subjects": [
+        "Memory, symbols and meta-learning"
+      ],
+      "date": "2026-12-18"
+    },
+    {
+      "url": "https://arxiv.org/abs/1703.03400",
+      "type": "paper",
+      "title": "Model-Agnostic Meta-Learning for Fast Adaptation of Deep Networks (MAML)",
+      "by": "Finn",
+      "subjects": [
+        "Memory, symbols and meta-learning"
+      ],
+      "date": "2026-12-18"
+    },
+    {
+      "url": "https://arxiv.org/abs/1707.03141",
+      "type": "paper",
+      "title": "A Simple Neural Attentive Meta-Learner",
+      "by": "Mishra",
+      "subjects": [
+        "Memory, symbols and meta-learning"
+      ],
+      "date": "2026-12-18"
+    },
+    {
+      "url": "https://www.bkgm.com/articles/tesauro/tdl.html",
+      "type": "paper",
+      "title": "Temporal Difference Learning and TD-Gammon",
+      "by": "Tesauro",
+      "subjects": [
+        "RL and alignment"
+      ],
+      "date": "2026-12-18"
+    },
+    {
+      "url": "https://storage.googleapis.com/deepmind-media/dqn/DQNNaturePaper.pdf",
+      "type": "paper",
+      "title": "Human-Level Control through Deep Reinforcement Learning (DQN)",
+      "by": "Mnih",
+      "subjects": [
+        "RL and alignment"
+      ],
+      "date": "2026-12-18"
+    },
+    {
+      "url": "https://arxiv.org/abs/1509.02971",
+      "type": "paper",
+      "title": "Continuous Control with Deep Reinforcement Learning (DDPG)",
+      "by": "Lillicrap",
+      "subjects": [
+        "RL and alignment"
+      ],
+      "date": "2026-12-18"
+    },
+    {
+      "url": "https://arxiv.org/abs/1707.01495",
+      "type": "paper",
+      "title": "Hindsight Experience Replay",
+      "by": "Andrychowicz",
+      "subjects": [
+        "RL and alignment"
+      ],
+      "date": "2026-12-18"
+    },
+    {
+      "url": "https://arxiv.org/abs/1706.03741",
+      "type": "paper",
+      "title": "Deep Reinforcement Learning from Human Preferences",
+      "by": "Christiano",
+      "subjects": [
+        "RL and alignment"
+      ],
+      "date": "2026-12-18"
+    },
+    {
+      "url": "https://arxiv.org/abs/1710.06537",
+      "type": "paper",
+      "title": "Sim-to-Real Transfer of Robotic Control with Dynamics Randomization",
+      "by": "Peng",
+      "subjects": [
+        "RL and alignment"
+      ],
+      "date": "2026-12-18"
+    },
+    {
+      "url": "https://arxiv.org/abs/1611.01578",
+      "type": "paper",
+      "title": "Neural Architecture Search with Reinforcement Learning",
+      "by": "Zoph",
+      "subjects": [
+        "Scaling and the Bitter Lesson"
+      ],
+      "date": "2026-12-18"
+    },
+    {
+      "url": "https://arxiv.org/abs/2001.08361",
+      "type": "paper",
+      "title": "Scaling Laws for Neural Language Models",
+      "by": "Kaplan",
+      "subjects": [
+        "Scaling and the Bitter Lesson"
+      ],
+      "date": "2026-12-18"
+    },
+    {
+      "url": "https://www.cs.utexas.edu/~eunsol/courses/data/bitter_lesson.pdf",
+      "type": "article",
+      "title": "The Bitter Lesson",
+      "by": "Sutton",
+      "subjects": [
+        "Scaling and the Bitter Lesson"
+      ],
+      "date": "2026-12-18"
+    },
+    {
+      "url": "https://arxiv.org/abs/1810.04805",
+      "type": "paper",
+      "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+      "subjects": [
+        "Computation and Language"
+      ],
+      "date": "2026-12-18"
+    }
+  ]
 }

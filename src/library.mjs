@@ -12,6 +12,7 @@ export const entry = z.strictObject({
   url: webLink,
   type: z.enum(['paper', 'video', 'article', 'book']),
   title: text,
+  by: text.optional(),
   subjects: z.array(text).optional(),
   note: text.optional(),
 });

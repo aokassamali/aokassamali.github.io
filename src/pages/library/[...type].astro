@@ -54,7 +54,9 @@ const description = [pageTitle, ...items.slice(0, 3).map((item) => item.title)].
           <div class="what">
             <div>
               <a href={item.url}>{item.title}</a>
-              {!!item.subjects?.length && <div class="subjects meta">{item.subjects.join(' · ')}</div>}
+              {(item.by || !!item.subjects?.length) && (
+                <div class="subjects meta">{[item.by, ...(item.subjects ?? [])].filter(Boolean).join(' · ')}</div>
+              )}
             </div>
             {item.note && <span class="side">{item.note}</span>}
           </div>
