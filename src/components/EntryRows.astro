@@ -1,0 +1,44 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import { formatDate } from '../journal.mjs';
+
+type Entry = CollectionEntry<'log'> | CollectionEntry<'writing'> | CollectionEntry<'projects'>;
+interface Props {
+  entries: Entry[];
+  labels: CollectionEntry<'settings'>['data']['labels'];
+}
+const { entries, labels } = Astro.props;
+---
+
+{entries.map(async (entry) => {
+  if (entry.collection === 'log') {
+    const { Content } = await render(entry);
+    const date = entry.id.slice(0, 10);
+    return (
+      <div class="row" id={entry.id}>
+        <a class="label" href={'/log/#' + entry.id}><time datetime={date}>{formatDate(date, false)}</time></a>
+        <div class="text"><Content /></div>
+      </div>
+    );
+  }
+  if (entry.collection === 'writing') {
+    return (
+      <div class="row">
+        <span class="label">{entry.id.startsWith('drafts/') ? labels.draft : (
+          <time datetime={entry.data.date}>{formatDate(entry.data.date)}</time>
+        )}</span>
+        <div class="what"><a href={'/writing/' + entry.id + '/'}>{entry.data.title}</a></div>
+      </div>
+    );
+  }
+  const { id, data, body } = entry;
+  const href = body?.trim() ? '/projects/' + id + '/' : data.link;
+  return (
+    <div class="row">
+      <div class="what">
+        {href ? <a href={href}>{data.title}</a> : <span>{data.title}</span>}
+        {data.summary && <span class="side">{data.summary}</span>}
+      </div>
+    </div>
+  );
+})}

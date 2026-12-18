@@ -3,13 +3,15 @@ import { webLink } from './library.mjs';
 
 export const projectFields = z.strictObject({
   title: z.string().trim().min(1),
-  status: z.enum(['In progress', 'Done']),
+  status: z.enum(['In progress', 'Done', 'On GitHub']),
   summary: z.string().trim().nullish(),
   showcase: z.boolean().optional(),
   order: z.int().nonnegative(),
   started: z.string().regex(/^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{4}$/, 'Use a month and year like Dec 2026.').nullish(),
   link: z.union([webLink, z.literal('')]).nullish(),
   chart: z.literal('sts2-runs').optional(),
+}).refine((project) => project.status !== 'On GitHub' || !!project.link, {
+  path: ['link'], message: 'Add the GitHub link or choose a different status.',
 });
 
 export function parseRuns(csv) {

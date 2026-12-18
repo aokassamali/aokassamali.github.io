@@ -1,8 +1,8 @@
 ---
-import { getEntry, render, type CollectionEntry } from 'astro:content';
+import { getEntry, type CollectionEntry } from 'astro:content';
 import { getLog } from '../../entries';
 import Layout from '../../layouts/Layout.astro';
-import { formatDate } from '../../journal.mjs';
+import EntryRows from '../../components/EntryRows.astro';
 
 interface Props {
   entries: CollectionEntry<'log'>[];
@@ -24,16 +24,7 @@ const years = Map.groupBy(Astro.props.entries, (entry) => entry.id.slice(0, 4));
   {[...years].map(([year, entries]) => (
     <section class="list">
       <div class="list-head"><h2>{year}</h2></div>
-      {entries.map(async (entry) => {
-        const { Content } = await render(entry);
-        const date = entry.id.slice(0, 10);
-        return (
-          <div class="row" id={entry.id}>
-            <a class="label" href={'#' + entry.id}><time datetime={date}>{formatDate(date, false)}</time></a>
-            <div class="text"><Content /></div>
-          </div>
-        );
-      })}
+      <EntryRows entries={entries} labels={labels} />
     </section>
   ))}
 </Layout>

@@ -1,0 +1,52 @@
+---
+import { getEntry, render } from 'astro:content';
+import EntryRows from '../components/EntryRows.astro';
+import { getLog, getPosts, getProjects } from '../entries';
+import Layout from '../layouts/Layout.astro';
+
+const [settings, home, lately, log, posts, projects] = await Promise.all([
+  getEntry('settings', 'site'), getEntry('pages', 'home'), getEntry('lately', 'lately'),
+  getLog(), getPosts(), getProjects(),
+]);
+if (!settings) throw new Error('Missing content/site.yaml');
+const { labels } = settings.data;
+const Intro = home?.body?.trim() && (await render(home)).Content;
+const featured = projects.filter((project) => project.body?.trim());
+const items = lately?.data.items ?? [];
+---
+
+<Layout site={settings.data} title={settings.data.name}>
+  {Intro && <section class="intro"><Intro /></section>}
+  {log.length > 0 && (
+    <section class="list" id="log">
+      <div class="list-head"><h2>{labels.log}</h2><a href="/log/">{labels.all_entries}</a></div>
+      <EntryRows entries={log.slice(0, 3)} labels={labels} />
+    </section>
+  )}
+  {posts.length > 0 && (
+    <section class="list writing" id="writing">
+      <div class="list-head"><h2>{labels.writing}</h2><a href="/writing/">{labels.all_posts}</a></div>
+      <EntryRows entries={posts.slice(0, 5)} labels={labels} />
+    </section>
+  )}
+  {featured.length > 0 && (
+    <section class="list projects" id="projects">
+      <div class="list-head"><h2>{labels.projects}</h2><a href="/projects/">{labels.all_projects}</a></div>
+      <EntryRows entries={featured} labels={labels} />
+    </section>
+  )}
+  {items.length > 0 && (
+    <section class="list" id="lately">
+      <div class="list-head"><h2>{labels.lately}</h2></div>
+      {items.map(({ label, title, by, link }) => (
+        <div class="row">
+          <span class="label">{label}</span>
+          <div class="what">
+            {link ? <a href={link}>{title}</a> : <span>{title}</span>}
+            {by && <span class="side">{by}</span>}
+          </div>
+        </div>
+      ))}
+    </section>
+  )}
+</Layout>

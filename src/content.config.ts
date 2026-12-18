@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { extractFrontmatter } from '@astrojs/markdown-remark';
 import { parse } from 'yaml';
 import { logId, postFields, slug } from './journal.mjs';
-import { librarySchema } from './library.mjs';
+import { librarySchema, webLink } from './library.mjs';
 import { projectFields, parseRuns, runFields } from './projects.mjs';
 
 const text = z.string().trim().min(1);
@@ -23,6 +23,11 @@ const settings = defineCollection({
     lion_note: text,
     lion_artist: z.strictObject({ name: text, link: z.url() }),
     labels: z.strictObject({
+      home: text,
+      lately: text,
+      all_entries: text,
+      all_posts: text,
+      all_projects: text,
       log: text,
       log_intro: text,
       writing: text,
@@ -60,11 +65,25 @@ const settings = defineCollection({
 });
 
 const pages = defineCollection({
-  loader: glob({ base: './content', pattern: 'about.md' }),
+  loader: glob({ base: './content', pattern: ['about.md', 'home.md'] }),
   schema: z.strictObject({}),
 });
 
 const optionalText = z.string().trim().nullish();
+const lately = defineCollection({
+  loader: file('content/lately.yaml', {
+    parser: (source) => ({ lately: { items: parse(source) ?? [] } }),
+  }),
+  schema: z.strictObject({
+    items: z.array(z.strictObject({
+      label: text,
+      title: text,
+      by: optionalText,
+      link: z.union([webLink, z.literal('')]).nullish(),
+    })),
+  }),
+});
+
 const group = z.strictObject({
   name: text,
   layout: z.enum(['titles', 'ranks']),
@@ -124,4 +143,4 @@ const writing = defineCollection({
   schema: postFields,
 });
 
-export const collections = { settings, pages, lists, library, projects, runs, log, writing };
+export const collections = { settings, pages, lately, lists, library, projects, runs, log, writing };

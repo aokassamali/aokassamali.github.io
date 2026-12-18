@@ -1,0 +1,10 @@
+# Shown in this order. "by" and "link" are optional.
+- { label: "Reading", title: "Nahj al-Balagha" }
+- { label: "Reading", title: "The Unreasonable Effectiveness of Recurrent Neural Networks", by: "Karpathy" }
+- { label: "Reading", title: "Understanding LSTM Networks", by: "Olah" }
+- { label: "Watching", title: "Neural Networks: Zero to Hero", by: "Karpathy" }
+- { label: "Watching", title: "3Blue1Brown on backprop and transformers" }
+- { label: "Playing", title: "Slay the Spire 2" }
+- { label: "Playing", title: "Black Myth: Wukong" }
+- { label: "To read", title: "Proximal Policy Optimization Algorithms", by: "Schulman et al." }
+- { label: "To read", title: "The 37 Implementation Details of PPO", by: "Huang et al." }

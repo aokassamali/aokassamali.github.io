@@ -9,6 +9,11 @@ lion_note: "A tattoo I got while studying abroad in Shanghai at Fudan. It’s a 
 lion_artist: { name: "Hann Yin", link: "https://www.instagram.com/hann.yin/" }
 
 labels:
+  home: Home
+  lately: Lately
+  all_entries: All entries
+  all_posts: All posts
+  all_projects: All projects
   log: Log
   log_intro: Short notes on things that come up while I work.
   writing: Writing

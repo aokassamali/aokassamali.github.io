@@ -2,6 +2,7 @@
 import { getEntry, render, type CollectionEntry } from 'astro:content';
 import { getPosts } from '../../entries';
 import Layout from '../../layouts/Layout.astro';
+import EntryRows from '../../components/EntryRows.astro';
 import { formatDate, slug } from '../../journal.mjs';
 
 type Post = CollectionEntry<'writing'>;
@@ -57,14 +58,7 @@ const minutes = post?.data.minutes ?? Math.ceil((post?.body?.trim().split(/\s+/)
   )}
   {posts && (
     <div class="list open writing">
-      {posts.map((item) => (
-        <div class="row">
-          <span class="label">{item.id.startsWith('drafts/') ? labels.draft : (
-            <time datetime={item.data.date}>{formatDate(item.data.date)}</time>
-          )}</span>
-          <div class="what"><a href={'/writing/' + item.id + '/'}>{item.data.title}</a></div>
-        </div>
-      ))}
+      <EntryRows entries={posts} labels={labels} />
     </div>
   )}
   {post && Content && (

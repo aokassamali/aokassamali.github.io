@@ -34,6 +34,10 @@ export function saveProject(input) {
   if (!parsed.success || typeof input.body !== 'string' || typeof input.showcase !== 'boolean') {
     return { error: 'Check the title, start month, status and GitHub link.' };
   }
+  if (parsed.data.link && projects.some((p) => p.id !== input.id && p.link &&
+      p.link.replace(/\/$/, '').toLowerCase() === parsed.data.link.replace(/\/$/, '').toLowerCase())) {
+    return { error: 'This repository is already listed. Choose the existing project to edit it.' };
+  }
 
   const base = slug(parsed.data.title).slice(0, 72).replace(/-$/, '') || 'project';
   let id = previous?.id ?? base;

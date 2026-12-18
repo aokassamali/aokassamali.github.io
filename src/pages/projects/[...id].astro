@@ -2,6 +2,7 @@
 import { getEntry, render, type CollectionEntry } from 'astro:content';
 import { getProjects } from '../../entries';
 import Layout from '../../layouts/Layout.astro';
+import EntryRows from '../../components/EntryRows.astro';
 import WinRate from '../../components/WinRate.astro';
 
 type Project = CollectionEntry<'projects'>;
@@ -38,21 +39,12 @@ const chart = project?.data.chart && await getEntry('runs', project.data.chart);
   </div>
   {projects && (
     <section class="list open projects">
-      {projects.map(({ id, data, body }) => (
-        <div class="row">
-          <span class="label">{data.status}</span>
-          <div class="what">
-            {body?.trim() ? <a href={'/projects/' + id + '/'}>{data.title}</a> : <span>{data.title}</span>}
-            {data.summary && <span class="side">{data.summary}</span>}
-          </div>
-        </div>
-      ))}
+      <EntryRows entries={projects} labels={labels} />
     </section>
   )}
   {project && Content && (
     <div class="body">
       <div class="facts">
-        <p>{project.data.status}</p>
         {project.data.started && <p>{labels.since} {project.data.started}</p>}
         {project.data.link && <p><a href={project.data.link}>{labels.code_link}</a></p>}
       </div>

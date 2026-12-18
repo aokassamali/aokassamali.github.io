@@ -37,7 +37,7 @@ const first = site.first_chapter - 1;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title} · {site.name}</title>
+    <title>{section ? title + ' · ' + site.name : site.name}</title>
     <link rel="alternate" type="application/rss+xml" title={site.name} href="/rss.xml" />
     <script is:inline>
       try {
@@ -79,7 +79,7 @@ const first = site.first_chapter - 1;
       </div>
       <div class="wrap">
         <header class="top">
-          <a class="name" aria-disabled="true">
+          <a class="name" href="/" aria-label={site.name + ', ' + labels.home}>
             <svg class="tile" width="54" height="54" viewBox="-2 -2 15 15" role="img" aria-label={`${site.name} in Arabic`}>
               <path d="M10 0h1v11h-1zM0 10h9v1H0zM8 6h1v5H8zM6 6h1v5H6zM4 6h1v5H4zM2 4h1v7H2zM0 4h3v1H0z"></path>
             </svg>

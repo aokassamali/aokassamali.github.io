@@ -182,6 +182,13 @@ body { margin: 0; }
 
 /* ---------- smaller windows and phones ---------- */
 @media (max-width: 1180px) { .top { max-width: calc(100% - 330px); } }
+@media (min-width: 701px) and (max-width: 1333px) {
+  .page:not(.inner) .scene { width: 108vw; }
+  .page:not(.inner) .lion-button { width: 24vw; height: 30vw; }
+}
+@media (min-width: 701px) and (max-width: 1180px) {
+  .page:not(.inner) .top { max-width: calc(100% - 26vw); }
+}
 @media (max-width: 800px) { .nav { font-size: 18px; gap: 12px; } }
 @media (min-width: 701px) and (max-width: 880px) {
   .nav:has(a:nth-child(6)) { font-size: 15px; gap: 8px; }
@@ -205,6 +212,7 @@ body { margin: 0; }
   .intro, .title { margin-top: 26px; }
   .row { gap: 14px; }
   .row .label { flex-basis: 84px; }
+  .projects .side { flex-basis: 100%; }
   .writing .label { flex-basis: 105px; }
   .body { flex-direction: column; align-items: stretch; gap: 14px; }
   .prose { flex: none; }
