@@ -32,7 +32,8 @@ body { margin: 0; }
 .top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 40px; padding-top: 34px; max-width: calc(100% - 190px); }
 .name { flex: none; box-sizing: border-box; width: calc(var(--col) - 40px); display: flex; align-items: center; gap: 15px; font-size: 36px; font-weight: 800; line-height: 1; }
 .page .name, .page .nav a { text-decoration: none; }
-.nav { display: flex; flex-wrap: wrap; gap: 0 24px; }
+/* Keep the links on one line, with room for the keyboard focus outline. */
+.nav { display: flex; gap: 24px; white-space: nowrap; overflow-x: auto; padding: 5px; margin: -5px; }
 .nav a { padding: 8px 0; }
 .page .nav a[aria-current] { color: var(--head); }
 .tile { flex: none; background: var(--head); }
@@ -162,17 +163,19 @@ body { margin: 0; }
 
 /* ---------- smaller windows and phones ---------- */
 @media (max-width: 1180px) { .top { max-width: calc(100% - 330px); } }
+@media (max-width: 800px) { .nav { font-size: 18px; gap: 12px; } }
 @media (max-width: 700px) {
-  .scene, .inner .scene { width: 820px; }
-  .top { max-width: none; }
-  .nav { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 0 22px; width: 178px; }
-  .lion-button, .inner .lion-button { width: 190px; height: 236px; }
-  .lion-note, .inner .lion-note { top: min(238px, 100vh - 200px); left: 20px; right: 20px; width: auto; }
+  .scene, .inner .scene { width: 390px; }
+  .top { flex-direction: column; align-items: flex-start; gap: 14px; max-width: none; }
+  .name { width: auto; }
+  .nav { width: 100%; max-width: 413px; justify-content: space-between; gap: 6px; font-size: clamp(16px, 4.8vw, 21px); }
+  .nav a { padding: 11px 0; }
+  .lion-button, .inner .lion-button { width: 115px; height: 102px; }
+  .lion-note, .inner .lion-note { top: 100px; left: 20px; right: 20px; width: auto; }
   .intro, .title { max-width: none; }
-  .intro, .title { margin-top: 38px; }
+  .intro, .title { margin-top: 26px; }
   .row { gap: 14px; }
   .row .label { flex-basis: 84px; }
-  .name { width: auto; }
   .body { flex-direction: column; align-items: stretch; gap: 14px; }
   .prose { flex: none; }
   .facts { flex: none; display: flex; flex-wrap: wrap; gap: 0 18px; }

@@ -1,0 +1,54 @@
+# To add something, copy a line and change it. "note" is optional.
+title: "Games"
+intro: "Memorable ones, in no particular order."
+groups:
+  - name: "Memorable"
+    layout: titles
+    items:
+      - { title: "The Legend of Zelda", note: "Ocarina of Time, Majora’s Mask, The Wind Waker, Twilight Princess, Skyward Sword" }
+      - { title: "Red Dead Redemption 2" }
+      - { title: "God of War", note: "2018 and Ragnarök" }
+      - { title: "Disco Elysium" }
+      - { title: "Black Myth: Wukong" }
+      - { title: "The Witcher", note: "2 and 3" }
+      - { title: "Ōkami" }
+      - { title: "Baldur’s Gate 3" }
+      - { title: "Final Fantasy", note: "VI, VII, VIII, IX, X, XV, XVI and the VII remakes" }
+      - { title: "Hollow Knight", note: "and Silksong" }
+      - { title: "Undertale" }
+      - { title: "Metal Gear Solid", note: "3, 4 and V" }
+      - { title: "Death Stranding" }
+      - { title: "Clair Obscur: Expedition 33" }
+      - { title: "Cyberpunk 2077" }
+      - { title: "Grand Theft Auto", note: "San Andreas, IV and V" }
+      - { title: "Fallout", note: "New Vegas and 3" }
+      - { title: "Mass Effect", note: "1 and 2" }
+      - { title: "Persona", note: "3, 4 and 5" }
+      - { title: "The Elder Scrolls", note: "Skyrim and Oblivion" }
+      - { title: "Max Payne 3" }
+      - { title: "Uncharted", note: "1 to 4" }
+      - { title: "BioShock", note: "1, 2 and Infinite" }
+      - { title: "Dishonored" }
+      - { title: "Kingdom Come: Deliverance", note: "I and II" }
+      - { title: "Hi-Fi Rush" }
+      - { title: "Chrono Trigger" }
+      - { title: "Dark Souls", note: "II and III" }
+      - { title: "Sekiro" }
+      - { title: "Elden Ring" }
+      - { title: "Detroit: Become Human" }
+      - { title: "Katana Zero" }
+      - { title: "L.A. Noire" }
+      - { title: "Metaphor: ReFantazio" }
+      - { title: "Metro", note: "2033 and Last Light" }
+      - { title: "Nier: Automata" }
+      - { title: "Sleeping Dogs" }
+      - { title: "Yakuza 0" }
+  - name: "Competitive"
+    layout: ranks
+    lead: "The highest I got, from college until I got tired of playing comp."
+    items:
+      - { title: "Overwatch", note: "4,500 SR" }
+      - { title: "Apex Legends", note: "Master" }
+      - { title: "CS:GO", note: "Legendary Eagle Master" }
+      - { title: "League of Legends", note: "Diamond 1, 90 LP" }
+      - { title: "Teamfight Tactics", note: "Master, 80 LP" }

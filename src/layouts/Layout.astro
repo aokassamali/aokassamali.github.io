@@ -1,5 +1,5 @@
 ---
-import type { CollectionEntry } from 'astro:content';
+import { getCollection, type CollectionEntry } from 'astro:content';
 
 interface Props {
   site: CollectionEntry<'settings'>['data'];
@@ -8,8 +8,11 @@ interface Props {
 
 const { site, title } = Astro.props;
 const { labels } = site;
-const path = Astro.url.pathname;
-const tabs = site.tabs.filter((tab) => tab !== 'log' && tab !== 'writing');
+const section = Astro.url.pathname.split('/')[1];
+const lists = await getCollection('lists', ({ data }) => data.groups.length > 0);
+const tabs = site.tabs
+  .filter((tab) => tab !== 'log' && tab !== 'writing')
+  .filter((tab) => tab === 'about' || tab === 'projects' || lists.some((list) => list.id === tab));
 const chapterIcons = [
   'M1 5h9v1H1z',
   'M2 3h7v1H2zM1 8h9v1H1z',
@@ -40,7 +43,7 @@ const first = site.first_chapter - 1;
     <script is:inline src="/site.js" defer></script>
   </head>
   <body>
-    <div id="top" class:list={['page', { inner: path !== '/' }]}>
+    <div id="top" class:list={['page', { inner: !!section }]}>
       <div class="scene" aria-hidden="true">
         <div class="art a-drift"></div>
         <div class="art a-smoke"></div>
@@ -74,9 +77,9 @@ const first = site.first_chapter - 1;
           <nav class="nav" aria-label="Main">
             {tabs.map((tab) => (
               <a
-                href={tab === 'about' ? '/about/' : undefined}
-                aria-disabled={tab !== 'about' ? 'true' : undefined}
-                aria-current={path.startsWith(`/${tab}/`) ? 'page' : undefined}
+                href={tab === 'projects' ? undefined : `/${tab}/`}
+                aria-disabled={tab === 'projects' ? 'true' : undefined}
+                aria-current={section === tab ? 'page' : undefined}
               >{labels[tab]}</a>
             ))}
           </nav>

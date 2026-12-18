@@ -1,0 +1,55 @@
+# To add something, copy a line and change it. "note" is optional.
+title: "Movies"
+intro: "Memorable ones, in no particular order."
+groups:
+  - name: "Live action"
+    layout: titles
+    items:
+      - { title: "Inception" }
+      - { title: "Oppenheimer" }
+      - { title: "The Odyssey" }
+      - { title: "The Dark Knight" }
+      - { title: "Batman Begins" }
+      - { title: "The Shawshank Redemption" }
+      - { title: "The Godfather", note: "parts 1 to 3" }
+      - { title: "Pulp Fiction" }
+      - { title: "The Matrix" }
+      - { title: "Interstellar" }
+      - { title: "Seven Samurai" }
+      - { title: "The Departed" }
+      - { title: "Whiplash" }
+      - { title: "The Prestige" }
+      - { title: "Spider-Man", note: "the first 2 with Tobey Maguire, and all the Tom Holland ones" }
+      - { title: "Iron Man", note: "1 and 2" }
+      - { title: "The Avengers", note: "and Age of Ultron" }
+      - { title: "The Intouchables" }
+      - { title: "Sicario" }
+      - { title: "Memento" }
+      - { title: "Inglourious Basterds" }
+      - { title: "Good Will Hunting" }
+      - { title: "Reservoir Dogs" }
+      - { title: "No Country for Old Men" }
+      - { title: "Project Hail Mary" }
+      - { title: "Monty Python and the Holy Grail" }
+      - { title: "Catch Me If You Can" }
+      - { title: "V for Vendetta" }
+      - { title: "Dead Poets Society" }
+      - { title: "The Grand Budapest Hotel" }
+      - { title: "Ford v Ferrari" }
+      - { title: "Pirates of the Caribbean", note: "first 2" }
+      - { title: "Logan" }
+      - { title: "X-Men", note: "the ones with James McAvoy" }
+  - name: "Animated"
+    layout: titles
+    items:
+      - { title: "Spider-Verse", note: "the Miles Morales ones" }
+      - { title: "WALL-E" }
+      - { title: "Zootopia", note: "the first one only" }
+      - { title: "Puss in Boots: The Last Wish" }
+      - { title: "Finding Nemo" }
+      - { title: "Ratatouille" }
+      - { title: "Kung Fu Panda" }
+      - { title: "Shrek" }
+      - { title: "The Emperor’s New Groove" }
+      - { title: "The Incredibles" }
+      - { title: "Up" }

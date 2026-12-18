@@ -1,0 +1,46 @@
+# To add something, copy a line and change it. "note" is optional.
+title: "TV shows"
+intro: "Memorable ones, in no particular order."
+groups:
+  - name: "Crime and detectives"
+    layout: titles
+    items:
+      - { title: "The Mentalist" }
+      - { title: "Slow Horses" }
+      - { title: "Ludwig" }
+      - { title: "Dept. Q" }
+      - { title: "Sherlock", note: "the Benedict Cumberbatch one" }
+      - { title: "Luther" }
+      - { title: "Mindhunter" }
+      - { title: "Bosch", note: "first few seasons" }
+      - { title: "The Lincoln Lawyer" }
+      - { title: "Spider-Noir" }
+      - { title: "White Collar", note: "before season 5" }
+      - { title: "Psych" }
+      - { title: "The Wire" }
+      - { title: "Better Call Saul" }
+      - { title: "True Detective", note: "season 1" }
+      - { title: "Narcos" }
+      - { title: "Mr Inbetween" }
+      - { title: "Line of Duty" }
+      - { title: "Stranger", note: "also called Secret Forest" }
+  - name: "Everything else"
+    layout: titles
+    after: "There are so many anime and manga too, but I couldn’t do a list justice because I don’t remember all the good ones."
+    items:
+      - { title: "Suits", note: "before season 6ish" }
+      - { title: "The Bear", note: "first 2 seasons" }
+      - { title: "Supernatural" }
+      - { title: "Invincible", note: "season 1 only" }
+      - { title: "The Boys", note: "seasons 1 and 2 only" }
+      - { title: "The Last Dance" }
+      - { title: "Curb Your Enthusiasm" }
+      - { title: "Chappelle’s Show", note: "before Chappelle left" }
+      - { title: "The Boondocks", note: "before Aaron McGruder left" }
+      - { title: "Ted Lasso", note: "seasons 1 and 2" }
+      - { title: "Mad Men" }
+      - { title: "The Mandalorian", note: "season 1" }
+      - { title: "House of Cards", note: "seasons 1 to 3" }
+      - { title: "Crash Landing on You" }
+      - { title: "Extraordinary Attorney Woo" }
+      - { title: "Mr. Robot", note: "seasons 1 to 3" }

@@ -40,4 +40,22 @@ const pages = defineCollection({
   schema: z.strictObject({}),
 });
 
-export const collections = { settings, pages };
+const optionalText = z.string().trim().nullish();
+const group = z.strictObject({
+  name: text,
+  layout: z.enum(['titles', 'ranks']),
+  lead: optionalText,
+  after: optionalText,
+  items: z.array(z.strictObject({ title: text, note: optionalText })),
+});
+
+const lists = defineCollection({
+  loader: glob({ base: './content/lists', pattern: ['movies.yaml', 'tv.yaml', 'games.yaml'] }),
+  schema: z.strictObject({
+    title: text,
+    intro: optionalText,
+    groups: z.array(group).transform((groups) => groups.filter((group) => group.items.length > 0)),
+  }),
+});
+
+export const collections = { settings, pages, lists };

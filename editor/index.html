@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en" data-ch="1">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>List editor</title>
+  <script>
+    const chapter = localStorage.getItem('chapter');
+    if (/^[1-6]$/.test(chapter)) document.documentElement.dataset.ch = chapter;
+  </script>
+  <link rel="stylesheet" href="/site.css">
+  <style>
+    * { box-sizing: border-box; }
+    .page { color-scheme: dark; }
+    .columns[hidden] { display: none; }
+    .page .scene { width: min(630px, 60vw); }
+    main { position: relative; width: min(960px, 100%); margin: 0 auto; padding: 54px 0; }
+    header, nav, .actions, .preview-head { display: flex; align-items: center; gap: 18px; }
+    h1 { font-size: 44px; line-height: 1.15; }
+    h2 { font-size: 28px; line-height: 1.25; }
+    button, input, select { font: inherit; color: inherit; }
+    button { cursor: pointer; border: 0; padding: 0; background: none; }
+    button:hover, .text-button { color: var(--head); }
+    button:disabled { cursor: default; opacity: .55; }
+    nav { gap: 32px; margin: 44px 0 38px; border-bottom: 1px solid var(--rule); }
+    nav button { padding: 0 0 12px; border-bottom: 2px solid transparent; }
+    nav [aria-pressed="true"] { color: var(--head); border-color: currentColor; }
+    nav small { margin-left: 6px; }
+    .columns { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 5fr); gap: 8%; }
+    small, .status, .actions, .preview-head a, .preview-row span { color: var(--meta); font-size: 18px; }
+    label { display: block; margin: 20px 0 6px; }
+    label small { margin-left: 6px; }
+    input, select { width: 100%; background: var(--ground); border: 1px solid var(--meta); padding: 9px 12px; border-radius: 3px; }
+    input:focus, select:focus { outline: 2px solid var(--head); outline-offset: 2px; }
+    .actions { margin-top: 28px; flex-wrap: wrap; }
+    .primary { background: var(--head); color: var(--ground); padding: 10px 24px; font-weight: 800; font-size: 20px; border-radius: 3px; }
+    .primary:hover { color: var(--ground); }
+    .primary:enabled:hover { box-shadow: 0 0 0 2px var(--ground), 0 0 0 3px var(--head); }
+    .page .status { margin-top: 16px; min-height: 1.4em; overflow-wrap: anywhere; }
+    .preview-head { justify-content: space-between; }
+    .preview-head a { color: var(--text); }
+    .preview { margin: 25px 0 0; }
+    .preview h3 { color: var(--head); font-size: 24px; padding-bottom: 8px; border-bottom: 1px solid var(--head); }
+    .preview-row { display: flex; align-items: baseline; gap: 0 12px; flex-wrap: wrap; padding: 9px 0; border-bottom: 1px solid var(--rule); overflow-wrap: anywhere; }
+    .ranks .preview-row { justify-content: space-between; }
+    #draft { color: var(--head); border-bottom: 1px dashed var(--head); }
+    .preview small { display: block; margin-top: 14px; }
+    dialog { background: var(--ground); color: var(--text); border: 1px solid var(--meta); width: min(440px, 92vw); padding: 28px; }
+    dialog::backdrop { background: var(--ink); opacity: .75; }
+    .page dialog p { margin-top: 12px; }
+    @media (max-width: 740px) {
+      .columns { grid-template-columns: 1fr; gap: 26px; }
+      main { padding-top: 26px; }
+      h1 { font-size: 34px; }
+      nav { gap: 18px; margin: 32px 0 24px; }
+      nav small { display: none; }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+  <div class="scene" aria-hidden="true">
+    <div class="art a-drift"></div><div class="art a-smoke"></div><div class="art a-fire"></div>
+    <div class="lion">
+      <div class="art a-occ"></div><div class="art a-skin"></div><div class="art a-hair"></div>
+      <div class="art a-light"></div><div class="art a-flame"></div><div class="art a-bloom"></div>
+      <div class="art a-blush"></div><div class="art a-line"></div>
+    </div>
+  </div>
+  <main>
+    <header>
+      <svg class="tile" width="54" height="54" viewBox="-2 -2 15 15" aria-hidden="true">
+        <path d="M10 0h1v11h-1zM0 10h9v1H0zM8 6h1v5H8zM6 6h1v5H6zM4 6h1v5H4zM2 4h1v7H2zM0 4h3v1H0z"></path>
+      </svg>
+      <h1>List editor</h1>
+    </header>
+    <nav id="lists" aria-label="Choose a list"></nav>
+    <div class="columns" id="workspace" hidden>
+      <form id="entry">
+        <h2 id="heading">Add a title</h2>
+        <label for="group">Category</label>
+        <select id="group" required></select>
+        <label for="title">Title</label>
+        <input id="title" required autocomplete="off">
+        <label for="note"><span id="note-label">Note</span> <small>Optional</small></label>
+        <input id="note" autocomplete="off">
+        <div class="actions">
+          <button class="primary" id="save" disabled>Save</button>
+          <button type="button" class="text-button" id="connect">Connect browser</button>
+          <span id="connected" hidden>Connected locally</span>
+        </div>
+      </form>
+      <section aria-label="Preview">
+        <div class="preview-head">
+          <h2>Preview</h2>
+          <a id="view" target="_blank" rel="noopener"></a>
+        </div>
+        <div class="preview" id="preview">
+          <h3 id="category"></h3>
+          <div id="recent"></div>
+          <div class="preview-row" id="draft"></div>
+          <small id="count"></small>
+        </div>
+      </section>
+    </div>
+    <p class="status" id="message" role="status"></p>
+  </main>
+  <dialog aria-labelledby="pair-title">
+    <form id="pair">
+      <h2 id="pair-title">Connect this browser</h2>
+      <p>Enter the six-digit code shown in the terminal where you ran <strong>npm run dev</strong>. It expires in five minutes. This browser will stay connected.</p>
+      <label for="code">Code</label>
+      <input id="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required>
+      <p class="status" id="pair-message" role="status"></p>
+      <div class="actions">
+        <button class="primary">Connect</button>
+        <button type="button" id="again">Send again</button>
+        <button type="button" id="cancel">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+</div>
+  <script>
+    const byId = (id) => document.getElementById(id);
+    const title = byId('title');
+    const note = byId('note');
+    const group = byId('group');
+    const message = byId('message');
+    const dialog = document.querySelector('dialog');
+    const names = { movies: 'movie', tv: 'TV show', games: 'game' };
+    let list, connected;
+
+    async function request(action, data) {
+      const response = await fetch('/edit/' + action, {
+        method: data ? 'POST' : 'GET',
+        headers: { 'Content-Type': 'application/json', 'X-Editor-Key': localStorage.getItem('list-editor-key') || '' },
+        body: JSON.stringify(data),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error);
+      return result;
+    }
+
+    function connection(active) {
+      connected = active;
+      byId('connected').hidden = !active;
+      byId('connect').hidden = active;
+    }
+
+    function row(item) {
+      const line = document.createElement('div');
+      line.className = 'preview-row';
+      line.textContent = item.title;
+      if (item.note) {
+        const aside = document.createElement('span');
+        aside.textContent = item.note;
+        line.append(aside);
+      }
+      return line;
+    }
+
+    function preview() {
+      const category = list.groups[group.selectedIndex];
+      byId('save').disabled = !category || !title.value.trim();
+      byId('preview').hidden = !category;
+      if (!category) {
+        message.textContent = 'This list has no categories yet.';
+        return;
+      }
+      const items = category.items;
+      const ranks = category.layout === 'ranks';
+      byId('note-label').textContent = ranks ? 'Rank' : 'Note';
+      byId('category').textContent = category.name;
+      byId('preview').classList.toggle('ranks', ranks);
+      byId('recent').replaceChildren(...items.slice(-5).map(row));
+      const draft = title.value.trim()
+        ? row({ title: title.value.trim(), note: note.value.trim() })
+        : row({ title: '', note: 'Your title will appear here' });
+      draft.id = 'draft';
+      byId('draft').replaceWith(draft);
+      byId('count').textContent = items.length > 5 ? 'Showing the last 5 of ' + items.length : '';
+    }
+
+    function choose(selected, category = 0) {
+      list = selected;
+      message.textContent = '';
+      byId('heading').textContent = 'Add a ' + names[list.id];
+      byId('view').href = '/' + list.id + '/';
+      byId('view').textContent = 'View ' + list.title + ' ↗';
+      for (const button of byId('lists').children) {
+        button.setAttribute('aria-pressed', button.value === list.id);
+      }
+      group.replaceChildren(...list.groups.map((entry) => new Option(entry.name)));
+      group.selectedIndex = Math.min(category, list.groups.length - 1);
+      preview();
+    }
+
+    async function load() {
+      const result = await request('lists');
+      connection(result.connected);
+      const lists = result.lists;
+      byId('lists').replaceChildren(...lists.map((entry) => {
+        const button = document.createElement('button');
+        button.value = entry.id;
+        button.textContent = entry.title;
+        const count = document.createElement('small');
+        count.textContent = entry.groups.reduce((n, section) => n + section.items.length, 0);
+        button.append(count);
+        button.onclick = () => choose(entry);
+        return button;
+      }));
+      choose(lists.find((entry) => entry.id === list?.id) || lists[0], Math.max(0, group.selectedIndex));
+      byId('workspace').hidden = false;
+    }
+
+    async function connect() {
+      byId('pair-message').textContent = '';
+      byId('code').value = '';
+      if (!dialog.open) dialog.showModal();
+      byId('code').focus();
+      try { await request('code', {}); }
+      catch (error) { byId('pair-message').textContent = error.message; }
+    }
+    byId('connect').onclick = connect;
+    byId('again').onclick = connect;
+    byId('cancel').onclick = () => dialog.close();
+    byId('pair').onsubmit = async (event) => {
+      event.preventDefault();
+      try {
+        const { key } = await request('connect', { code: byId('code').value });
+        localStorage.setItem('list-editor-key', key);
+        connection(true);
+        dialog.close();
+        message.textContent = 'Connected. You can now save to your local lists.';
+        title.focus();
+      } catch (error) { byId('pair-message').textContent = error.message; }
+    };
+
+    byId('entry').oninput = () => {
+      message.textContent = '';
+      preview();
+    };
+    byId('entry').onsubmit = async (event) => {
+      event.preventDefault();
+      if (!connected) return connect();
+      const item = { list: list.id, group: group.value, title: title.value.trim(), note: note.value.trim() };
+      byId('save').disabled = true;
+      try {
+        await request('add', item);
+        title.value = note.value = '';
+        await load();
+        message.textContent = 'Saved “' + item.title + '” to ' + item.group + ' on this computer.';
+        title.focus();
+      } catch (error) {
+        message.textContent = error.message;
+        byId('save').disabled = false;
+      }
+    };
+    load().catch((error) => { message.textContent = error.message; });
+  </script>
+</body>
+</html>

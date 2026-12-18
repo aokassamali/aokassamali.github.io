@@ -1,0 +1,50 @@
+---
+import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+
+export async function getStaticPaths() {
+  const lists = await getCollection('lists', ({ data }) => data.groups.length > 0);
+  return lists.map(({ id, data }) => ({
+    params: { list: id },
+    props: { list: data },
+  }));
+}
+
+interface Props {
+  list: CollectionEntry<'lists'>['data'];
+}
+
+const { list } = Astro.props;
+const settings = await getEntry('settings', 'site');
+if (!settings) throw new Error('Missing content/site.yaml');
+---
+
+<Layout site={settings.data} title={list.title}>
+  <div class="title">
+    <h1>{list.title}</h1>
+    {list.intro && <p>{list.intro}</p>}
+  </div>
+  {list.groups.map((group) => (
+    <section class="list">
+      <div class="list-head"><h2>{group.name}</h2></div>
+      {group.lead && <p class="list-lead">{group.lead}</p>}
+      {group.layout === 'titles' ? (
+        <ul class="titles">
+          {group.items.map(({ title, note }) => (
+            <li>{title} {note && <span>{note}</span>}</li>
+          ))}
+        </ul>
+      ) : (
+        group.items.map(({ title, note }) => (
+          <div class="row">
+            <div class="what">
+              <span>{title}</span>
+              {note && <span class="side">{note}</span>}
+            </div>
+          </div>
+        ))
+      )}
+      {group.after && <p class="list-lead">{group.after}</p>}
+    </section>
+  ))}
+</Layout>
