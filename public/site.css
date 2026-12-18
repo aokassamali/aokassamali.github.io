@@ -107,7 +107,7 @@ body { margin: 0; }
 .row .side { color: var(--meta); font-size: 18px; }
 .row .text { flex: 1; min-width: 0; max-width: 700px; line-height: 1.5; }
 .row[id] { scroll-margin-top: 24px; }
-.row .text, .writing .what, .prose, .title, .facts { overflow-wrap: anywhere; }
+.row .text, .writing .what, .projects .what, .prose, .title, .facts { overflow-wrap: anywhere; }
 .row .text p + p { margin-top: 10px; }
 .row a.label { color: var(--meta); text-decoration: none; }
 .titles { columns: 2; column-gap: 64px; margin: 0; padding: 0; list-style: none; }
@@ -153,8 +153,14 @@ body { margin: 0; }
 .chart .tip rect { fill: var(--ground); stroke: var(--meta); }
 .chart .tip circle { fill: var(--head); stroke: var(--ground); stroke-width: 2; }
 .chart g:hover > .tip, .chart g:focus > .tip { opacity: 1; }
-.chart g:focus { outline: none; }
+.page .chart g:focus-visible { outline: 2px solid var(--head); outline-offset: 1px; }
 .chart .hit { fill: transparent; }
+.numbers { font-size: 18px; }
+.numbers summary { cursor: pointer; color: var(--meta); width: fit-content; }
+.numbers summary:hover { color: var(--head); }
+.numbers summary:focus-visible { outline: 2px solid var(--head); outline-offset: 3px; }
+.numbers table { border-collapse: collapse; margin-top: 12px; font-variant-numeric: tabular-nums; }
+.numbers :is(th, td) { padding: 4px 12px; text-align: right; border-bottom: 1px solid var(--rule); }
 .page figcaption { margin-top: 10px; color: var(--meta); font-size: 18px; line-height: 1.4; }
 
 /* ---------- footer and chapter picker ---------- */

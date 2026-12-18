@@ -19,6 +19,15 @@ labels:
   back_to_top: Back to the top
   library: Library
   projects: Projects
+  projects_intro: What I’m working on, and what I’ve finished.
+  since: Since
+  code_link: Code on GitHub
+  win_rate: Win rate
+  training_steps: Training steps
+  chart_description: Win rate by training steps. The goal is 90 percent.
+  goal: "Goal: 90%"
+  at: at
+  show_numbers: Show the numbers
   movies: Movies
   tv: TV shows
   games: Games

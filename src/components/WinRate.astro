@@ -1,0 +1,77 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  runs: CollectionEntry<'runs'>['data']['points'];
+  labels: CollectionEntry<'settings'>['data']['labels'];
+}
+
+const { runs, labels } = Astro.props;
+const compact = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 2 });
+const left = 56, right = 684, top = 20, bottom = 262;
+const maxSteps = runs[runs.length - 1].steps;
+const x = (steps: number) => left + steps / (maxSteps || 1) * (right - left);
+const y = (rate: number) => bottom - rate / 100 * (bottom - top);
+const ticks = [...new Set([0, 1, 2, 3].map((i) => Math.round(maxSteps * i / 3)))];
+const points = runs.map(({ steps, win_rate }) => ({
+  x: x(steps), y: y(win_rate), rate: win_rate + '%', steps,
+}));
+const last = points[points.length - 1];
+---
+
+<section class="body" aria-labelledby="win-rate">
+  <div class="facts"><h2 id="win-rate">{labels.win_rate}</h2></div>
+  <div class="prose">
+    <figure>
+      <svg class="chart" viewBox="0 0 700 324" role="group" aria-label={labels.chart_description}>
+        {[0, 25, 50, 75, 100].map((rate) => (
+          <>
+            <line class="grid" x1={left} x2={right} y1={y(rate)} y2={y(rate)} />
+            <text x="46" y={y(rate) + 5} text-anchor="end">{rate}%</text>
+          </>
+        ))}
+        <line class="goal" x1={left} x2={right} y1={y(90)} y2={y(90)} />
+        <text class="strong" x={left + 8} y={y(90) + 20}>{labels.goal}</text>
+        {ticks.map((steps) => (
+          <text x={x(steps)} y="287" text-anchor="middle">{compact.format(steps)}</text>
+        ))}
+        <text x="370" y="314" text-anchor="middle">{labels.training_steps}</text>
+        <path class="rate" d={points.map((p, i) => (i ? 'L' : 'M') + p.x + ' ' + p.y).join(' ')} />
+        <circle class="end" cx={last.x} cy={last.y} r="5" />
+        <text class="strong" x={last.x} y={last.y > bottom - 30 ? last.y - 15 : last.y + 28}
+          text-anchor={last.x === left ? 'start' : 'end'}>{last.rate}</text>
+        {points.map((p, i) => {
+          // Split the space halfway between measurements, including uneven step intervals.
+          const start = i === 0 ? left : (points[i - 1].x + p.x) / 2;
+          const end = i === points.length - 1 ? right : (points[i + 1].x + p.x) / 2;
+          const label = p.rate + ' ' + labels.at + ' ' + compact.format(p.steps);
+          const width = Math.max(150, label.length * 10);
+          const tipX = Math.max(left, Math.min(p.x - width / 2, right - width));
+          const tipY = p.y < top + 56 ? p.y + 18 : p.y - 56;
+          return (
+            <g tabindex="0" role="img" aria-label={p.rate + ' ' + labels.at + ' ' + p.steps.toLocaleString('en-US') + ' ' + labels.training_steps.toLowerCase()}>
+              <rect class="hit" x={start} y={top} width={end - start} height={bottom - top} />
+              <g class="tip" aria-hidden="true">
+                <line x1={p.x} x2={p.x} y1={top} y2={bottom} />
+                <circle cx={p.x} cy={p.y} r="5" />
+                <rect x={tipX} y={tipY} width={width} height="38" />
+                <text class="strong" x={tipX + width / 2} y={tipY + 25} text-anchor="middle">{label}</text>
+              </g>
+            </g>
+          );
+        })}
+      </svg>
+    </figure>
+    <details class="numbers">
+      <summary>{labels.show_numbers}</summary>
+      <table>
+        <thead><tr><th scope="col">{labels.training_steps}</th><th scope="col">{labels.win_rate}</th></tr></thead>
+        <tbody>
+          {runs.map(({ steps, win_rate }) => (
+            <tr><td>{steps.toLocaleString('en-US')}</td><td>{win_rate}%</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </details>
+  </div>
+</section>

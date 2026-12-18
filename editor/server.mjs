@@ -8,6 +8,7 @@ import { metadata } from './metadata.mjs';
 import { logCount } from '../src/journal.mjs';
 import { addLog, changeDraft, listDrafts } from './journal.mjs';
 import { importDocument } from './import.mjs';
+import { listProjects, saveProject } from './projects.mjs';
 
 const lists = ['movies', 'tv', 'games'];
 const privateDir = join(homedir(), '.local', 'share', 'asad-site');
@@ -175,6 +176,13 @@ export default async function editor(req, res, refreshContent) {
       return json(200, reviewLinks(input.text));
     }
     if (!connected) return json(403, { error: 'Connect this browser before saving.' });
+    if (req.url === '/projects') return json(200, listProjects());
+    if (req.url === '/project') {
+      const result = saveProject(input);
+      if (result.error) return json(400, result);
+      await refreshContent();
+      return json(200, result);
+    }
     if (req.url === '/drafts') return json(200, listDrafts());
     if (req.url === '/draft' || req.url === '/publish' || req.url === '/log') {
       const result = req.url === '/log' ? addLog(input) : changeDraft(input, req.url === '/publish');

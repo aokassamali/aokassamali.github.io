@@ -1,11 +1,12 @@
 import { defineCollection } from 'astro:content';
-import { glob } from 'astro/loaders';
+import { file, glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { readFileSync } from 'node:fs';
 import { extractFrontmatter } from '@astrojs/markdown-remark';
 import { parse } from 'yaml';
 import { logId, postFields, slug } from './journal.mjs';
 import { librarySchema } from './library.mjs';
+import { projectFields, parseRuns, runFields } from './projects.mjs';
 
 const text = z.string().trim().min(1);
 
@@ -32,6 +33,15 @@ const settings = defineCollection({
       back_to_top: text,
       library: text,
       projects: text,
+      projects_intro: text,
+      since: text,
+      code_link: text,
+      win_rate: text,
+      training_steps: text,
+      chart_description: text,
+      goal: text,
+      at: text,
+      show_numbers: text,
       movies: text,
       tv: text,
       games: text,
@@ -77,6 +87,16 @@ const library = defineCollection({
   schema: librarySchema,
 });
 
+const projects = defineCollection({
+  loader: glob({ base: './content/projects', pattern: '*.md' }),
+  schema: projectFields,
+});
+
+const runs = defineCollection({
+  loader: file('content/data/sts2-runs.csv', { parser: parseRuns }),
+  schema: runFields,
+});
+
 const log = defineCollection({
   loader: glob({
     base: './content/log',
@@ -104,4 +124,4 @@ const writing = defineCollection({
   schema: postFields,
 });
 
-export const collections = { settings, pages, lists, library, log, writing };
+export const collections = { settings, pages, lists, library, projects, runs, log, writing };

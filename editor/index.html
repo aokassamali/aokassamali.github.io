@@ -69,7 +69,8 @@
     .compose a { font-size: 18px; }
     .compose .preview-head { flex-wrap: wrap; }
     .compose .actions { margin-top: 18px; }
-    #draft-picker, input[type=date] { font-size: 18px; }
+    #draft-picker, #project-picker, input[type=date], input[type=month] { font-size: 18px; }
+    #project-fields { border: 0; padding: 0; margin: 0; min-width: 0; }
     #log-date { max-width: 195px; }
     .preview { margin: 25px 0 0; }
     .preview h3 { color: var(--head); font-size: 24px; padding-bottom: 8px; border-bottom: 1px solid var(--head); }
@@ -147,6 +148,35 @@
         <button class="primary" id="save-draft">Save draft</button>
         <a id="preview-draft" target="_blank" rel="noopener" hidden>Preview draft ↗</a>
         <button type="button" id="publish" hidden>Add to public Writing</button>
+      </div>
+    </form>
+    <form class="compose" id="project-form" hidden>
+      <div class="preview-head">
+        <h2>Projects</h2>
+        <a id="view-projects" href="/projects/" target="_blank" rel="noopener" hidden>View Projects ↗</a>
+      </div>
+      <small id="project-hint">Connect your browser to add or edit a project.</small>
+      <fieldset id="project-fields" disabled>
+        <label for="project-picker">Project</label>
+        <select id="project-picker"><option value="">New project</option></select>
+        <label for="project-link">GitHub link <small>Optional</small></label>
+        <input type="url" id="project-link" placeholder="https://github.com/…" autocomplete="off">
+        <label for="project-title">Title</label>
+        <input id="project-title" required autocomplete="off">
+        <label for="project-summary">Short note <small>Appears beside the title in Projects</small></label>
+        <input id="project-summary" autocomplete="off">
+        <div class="fields">
+          <label>Status<select id="project-status"><option>In progress</option><option>Done</option></select></label>
+          <label>Started <small>Optional</small><input type="month" id="project-started" placeholder="YYYY-MM"></label>
+        </div>
+        <label for="project-body">Write-up <small>Leave blank to list the project without a separate page.</small></label>
+        <textarea id="project-body" rows="5"></textarea>
+        <label class="lookup"><input type="checkbox" id="project-showcase" checked> Show on site</label>
+        <small>Hidden projects stay in the repository. Keep private details out of this form.</small>
+      </fieldset>
+      <div class="actions">
+        <button class="primary" id="save-project" disabled>Save project</button>
+        <a id="view-project" target="_blank" rel="noopener" hidden>View project ↗</a>
       </div>
     </form>
     <div class="columns" id="workspace" hidden>
@@ -318,7 +348,7 @@
 
     function showTab() {
       const tab = location.hash.slice(1);
-      const panel = { library: 'batch', writing: 'writing-form', log: 'log-form' };
+      const panel = { library: 'batch', writing: 'writing-form', log: 'log-form', projects: 'project-form' };
       const active = Object.hasOwn(panel, tab) ? tab : list.id;
       byId('workspace').hidden = active !== list.id;
       for (const [id, form] of Object.entries(panel)) byId(form).hidden = id !== active;
@@ -329,6 +359,7 @@
       }
       message.textContent = '';
       if (active === 'writing') loadDrafts();
+      if (active === 'projects') loadProjects();
     }
 
     function updateCount(count) {
@@ -354,7 +385,7 @@
         };
         return button;
       }));
-      for (const id of ['library', 'log', 'writing']) {
+      for (const id of ['library', 'log', 'writing', 'projects']) {
         const button = document.createElement('button');
         button.value = id;
         button.textContent = id[0].toUpperCase() + id.slice(1);
@@ -521,12 +552,89 @@
         dialog.close();
         message.textContent = 'Connected. You can now save on this computer.';
         if (!byId('batch').hidden) fillDetails();
+        if (!byId('project-form').hidden) await loadProjects();
         if (!byId('writing-form').hidden) {
           await loadDrafts();
           if (file) return importFile(file);
         }
         document.querySelector('form:not([hidden]) input:not([hidden]), form:not([hidden]) textarea')?.focus();
       } catch (error) { byId('pair-message').textContent = error.message; }
+    };
+
+    const projectPicker = byId('project-picker');
+    const projectForm = byId('project-form');
+    const projectTitle = byId('project-title');
+    const projectLink = byId('project-link');
+    const projectPreview = byId('view-project');
+    const months = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+    let projects, project, projectEdited = false;
+
+    function openProject(item) {
+      project = item;
+      projectPicker.value = item?.id || '';
+      projectTitle.value = item?.title || '';
+      projectLink.value = item?.link || '';
+      byId('project-summary').value = item?.summary || '';
+      byId('project-status').value = item?.status || 'In progress';
+      const [month, year] = (item?.started || '').split(' ');
+      byId('project-started').value = year ? year + '-' + String(months.indexOf(month) + 1).padStart(2, '0') : '';
+      byId('project-body').value = item?.body || '';
+      byId('project-showcase').checked = item?.showcase !== false;
+      projectPreview.hidden = !item?.body.trim() || item.showcase === false;
+      if (item) projectPreview.href = '/projects/' + encodeURIComponent(item.id) + '/';
+      projectEdited = false;
+      message.textContent = '';
+    }
+
+    function showProjects(items, id) {
+      projects = items;
+      projectPicker.replaceChildren(new Option('New project', ''), ...items.map((item) =>
+        new Option(item.title + (item.showcase === false ? ' (hidden)' : ''), item.id)));
+      byId('projects-count').textContent = items.length;
+      byId('view-projects').hidden = !items.some((item) => item.showcase !== false);
+      byId('project-hint').textContent = 'Choose a project to edit, or paste a GitHub link to start a new one.';
+      byId('project-fields').disabled = byId('save-project').disabled = false;
+      openProject(items.find((item) => item.id === id));
+    }
+
+    async function loadProjects() {
+      if (!connected || projects) return;
+      try { showProjects(await request('projects', {})); }
+      catch (error) { message.textContent = error.message; }
+    }
+    projectPicker.onchange = () => {
+      if (projectEdited && !confirm('Discard unsaved changes and switch projects?')) {
+        projectPicker.value = project?.id || '';
+        return;
+      }
+      openProject(projects.find((item) => item.id === projectPicker.value));
+    };
+    projectLink.onchange = () => {
+      if (project || projectTitle.value.trim()) return;
+      const repo = projectLink.value.match(/^https?:\/\/(?:www\.)?github\.com\/[^/]+\/([\w.-]+)/i);
+      if (repo) projectTitle.value = repo[1].replace(/\.git$/, '').replace(/[-_]+/g, ' ');
+    };
+    projectForm.oninput = (event) => {
+      if (event.target === projectPicker) return;
+      projectEdited = true;
+      projectPreview.hidden = true;
+      message.textContent = '';
+    };
+    projectForm.onsubmit = async (event) => {
+      event.preventDefault();
+      const [year, month] = byId('project-started').value.split('-');
+      byId('project-fields').disabled = byId('save-project').disabled = true;
+      try {
+        const result = await request('project', {
+          id: project?.id, revision: project?.revision, title: projectTitle.value,
+          link: projectLink.value, summary: byId('project-summary').value,
+          status: byId('project-status').value, started: year && months[Number(month) - 1] + ' ' + year,
+          body: byId('project-body').value, showcase: byId('project-showcase').checked,
+        });
+        showProjects(result.projects, result.id);
+        message.textContent = project.showcase === false ? 'Saved locally and hidden from the site.' : 'Saved locally for the next site build.';
+      } catch (error) { message.textContent = error.message; }
+      finally { byId('project-fields').disabled = byId('save-project').disabled = false; }
     };
 
     function today() {
@@ -664,7 +772,7 @@
       message.textContent = '';
     };
     window.addEventListener('beforeunload', (event) => {
-      if (edited || logBody.value.trim()) event.preventDefault();
+      if (edited || projectEdited || logBody.value.trim()) event.preventDefault();
     });
 
     byId('writing-form').onsubmit = async (event) => {

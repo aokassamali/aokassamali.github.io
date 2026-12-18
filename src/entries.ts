@@ -2,6 +2,12 @@ import { getCollection } from 'astro:content';
 import { files, logCount } from './journal.mjs';
 
 // Astro warns on every page if asked to read an empty collection.
+export async function getProjects() {
+  if (!files('content/projects').length) return [];
+  const projects = await getCollection('projects', ({ data }) => data.showcase !== false);
+  return projects.sort((a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id));
+}
+
 export async function getLog() {
   if (!logCount()) return [];
   const entries = await getCollection('log', ({ body }) => !!body?.trim());
