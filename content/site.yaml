@@ -4,11 +4,12 @@ email: aokassamali@gmail.com
 github: https://github.com/aokassamali
 linkedin: https://www.linkedin.com/in/asadkassamali/
 first_chapter: 1 # the theme a new visitor sees
-tabs: [log, writing, projects, movies, tv, games, about] # a tab with nothing to show stays hidden
+tabs: [log, writing, library, projects, movies, tv, games, about] # a tab with nothing to show stays hidden
 lion_note: "A tattoo I got while studying abroad in Shanghai at Fudan. It’s a Chinese guardian lion, after my name in Arabic which translates to lion."
 lion_artist: { name: "Hann Yin", link: "https://www.instagram.com/hann.yin/" }
 
 labels:
+  library: Library
   projects: Projects
   movies: Movies
   tv: TV shows

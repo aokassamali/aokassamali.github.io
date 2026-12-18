@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { librarySchema } from './library.mjs';
 
 const text = z.string().trim().min(1);
 
@@ -13,10 +14,11 @@ const settings = defineCollection({
     github: z.url(),
     linkedin: z.url(),
     first_chapter: z.number().int().min(1).max(6),
-    tabs: z.array(z.enum(['log', 'writing', 'projects', 'movies', 'tv', 'games', 'about'])),
+    tabs: z.array(z.enum(['log', 'writing', 'library', 'projects', 'movies', 'tv', 'games', 'about'])),
     lion_note: text,
     lion_artist: z.strictObject({ name: text, link: z.url() }),
     labels: z.strictObject({
+      library: text,
       projects: text,
       movies: text,
       tv: text,
@@ -58,4 +60,9 @@ const lists = defineCollection({
   }),
 });
 
-export const collections = { settings, pages, lists };
+const library = defineCollection({
+  loader: glob({ base: './content', pattern: 'library.json' }),
+  schema: librarySchema,
+});
+
+export const collections = { settings, pages, lists, library };

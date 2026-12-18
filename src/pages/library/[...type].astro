@@ -1,0 +1,61 @@
+---
+import { getEntry, type CollectionEntry } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import { readLibrary } from '../../library.mjs';
+
+type Library = CollectionEntry<'library'>['data'];
+interface Props {
+  items: Library['items'];
+  filters: [string, string][];
+}
+
+export function getStaticPaths() {
+  // The editor can open a newly saved link before Astro's file watcher has synced.
+  const { items, filters } = readLibrary().data;
+  if (!items.length) return [];
+  const visible = Object.entries(filters).filter(([key]) =>
+    key === 'all' || items.some((item) => item.type === key)
+  );
+  return visible.map(([key]) => ({
+    params: { type: key === 'all' ? undefined : key },
+    props: {
+      filters: visible,
+      items: key === 'all' ? items : items.filter((item) => item.type === key),
+    },
+  }));
+}
+
+const settings = await getEntry('settings', 'site');
+if (!settings) throw new Error('Missing content/site.yaml');
+const { items, filters } = Astro.props;
+const active = Astro.params.type ?? 'all';
+const days = Map.groupBy(items, (item) => item.date);
+const dateFormat = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
+const title = settings.data.labels.library;
+const pageTitle = active === 'all' ? title : `${title} · ${filters.find(([key]) => key === active)?.[1]}`;
+---
+
+<Layout site={settings.data} title={pageTitle}>
+  <div class="title">
+    <h1>{title}</h1>
+    <nav class="filters" aria-label={title}>
+      {filters.map(([key, name]) => (
+        <a href={key === 'all' ? '/library/' : `/library/${key}/`} aria-current={active === key ? 'page' : undefined}>{name}</a>
+      ))}
+    </nav>
+  </div>
+  {[...days].map(([date, entries]) => (
+    <section class="list library">
+      <div class="list-head"><h2><time datetime={date}>{dateFormat.format(new Date(date))}</time></h2></div>
+      {entries.map((item) => (
+        <div class="row">
+          <span class="label">{item.type}</span>
+          <div class="what">
+            <a href={item.url}>{item.title}</a>
+            {item.note && <span class="side">{item.note}</span>}
+          </div>
+        </div>
+      ))}
+    </section>
+  ))}
+</Layout>

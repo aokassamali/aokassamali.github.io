@@ -18,7 +18,7 @@
     header, nav, .actions, .preview-head { display: flex; align-items: center; gap: 18px; }
     h1 { font-size: 44px; line-height: 1.15; }
     h2 { font-size: 28px; line-height: 1.25; }
-    button, input, select { font: inherit; color: inherit; }
+    button, input, select, textarea { font: inherit; color: inherit; }
     button { cursor: pointer; border: 0; padding: 0; background: none; }
     button:hover, .text-button { color: var(--head); }
     button:disabled { cursor: default; opacity: .55; }
@@ -30,8 +30,17 @@
     small, .status, .actions, .preview-head a, .preview-row span { color: var(--meta); font-size: 18px; }
     label { display: block; margin: 20px 0 6px; }
     label small { margin-left: 6px; }
-    input, select { width: 100%; background: var(--ground); border: 1px solid var(--meta); padding: 9px 12px; border-radius: 3px; }
-    input:focus, select:focus { outline: 2px solid var(--head); outline-offset: 2px; }
+    input, select, textarea { width: 100%; background: var(--ground); border: 1px solid var(--meta); padding: 9px 12px; border-radius: 3px; }
+    input:focus, select:focus, textarea:focus { outline: 2px solid var(--head); outline-offset: 2px; }
+    textarea { display: block; margin-top: 12px; resize: vertical; font-size: 18px; }
+    .link-row { display: grid; grid-template-columns: auto 136px minmax(0, 1.5fr) minmax(0, 1fr); align-items: center; gap: 6px 14px; padding: 16px 0; border-bottom: 1px solid var(--rule); }
+    .link-row a { grid-column: 2 / -1; font-size: 16px; overflow-wrap: anywhere; }
+    .link-row input, .link-row select { font-size: 18px; }
+    .link-row input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--head); }
+    .link-row:has(input[type=checkbox]:not(:checked)) { opacity: .6; }
+    #links-summary { margin-top: 18px; }
+    #batch .actions { margin-top: 18px; }
+    #batch .primary { font-size: 18px; }
     .actions { margin-top: 28px; flex-wrap: wrap; }
     .primary { background: var(--head); color: var(--ground); padding: 10px 24px; font-weight: 800; font-size: 20px; border-radius: 3px; }
     .primary:hover { color: var(--ground); }
@@ -52,7 +61,9 @@
       .columns { grid-template-columns: 1fr; gap: 26px; }
       main { padding-top: 26px; }
       h1 { font-size: 34px; }
-      nav { gap: 18px; margin: 32px 0 24px; }
+      nav { gap: 14px; margin: 32px 0 24px; flex-wrap: wrap; font-size: 18px; }
+      .link-row { grid-template-columns: auto minmax(0, 1fr); }
+      .link-row input[type=text] { grid-column: 2; }
       nav small { display: none; }
     }
   </style>
@@ -103,6 +114,39 @@
         </div>
       </section>
     </div>
+    <form id="batch" hidden>
+      <div class="preview-head">
+        <h2><label for="links">Add links</label></h2>
+        <a href="/library/" id="view-library" target="_blank" rel="noopener" hidden>View Library ↗</a>
+      </div>
+      <small>Paste one link or several, separated by spaces or new lines.</small>
+      <textarea id="links" rows="4" spellcheck="false" placeholder="https://…" required></textarea>
+      <div class="actions" id="review-actions">
+        <button class="primary" type="button" id="review" disabled>Review links</button>
+      </div>
+      <p class="status" id="links-summary" role="status"></p>
+      <div id="selection" hidden>
+        <small>Uncheck links to skip them. A blank title uses the URL. Saved links will appear on the site when you publish.</small>
+        <div class="actions">
+          <button class="primary" id="save-links">Save links</button>
+        </div>
+        <div id="link-rows"></div>
+      </div>
+    </form>
+    <template id="link-row">
+      <div class="link-row">
+        <input type="checkbox" checked>
+        <select>
+          <option value="paper">Paper</option>
+          <option value="video">Video</option>
+          <option value="article">Article</option>
+          <option value="book">Book</option>
+        </select>
+        <input type="text" placeholder="Title (optional)">
+        <input type="text" placeholder="Note (optional)">
+        <a target="_blank" rel="noreferrer"></a>
+      </div>
+    </template>
     <p class="status" id="message" role="status"></p>
   </main>
   <dialog aria-labelledby="pair-title">
@@ -187,12 +231,30 @@
       byId('heading').textContent = 'Add a ' + names[list.id];
       byId('view').href = '/' + list.id + '/';
       byId('view').textContent = 'View ' + list.title + ' ↗';
-      for (const button of byId('lists').children) {
-        button.setAttribute('aria-pressed', button.value === list.id);
-      }
       group.replaceChildren(...list.groups.map((entry) => new Option(entry.name)));
       group.selectedIndex = Math.min(category, list.groups.length - 1);
       preview();
+    }
+
+    const links = byId('links');
+    const rows = byId('link-rows');
+    const summary = byId('links-summary');
+    const saveLinks = byId('save-links');
+
+    function showTab(library) {
+      byId('workspace').hidden = library;
+      byId('batch').hidden = !library;
+      const actions = library ? byId('review-actions') : byId('entry').querySelector('.actions');
+      actions.append(byId('connect'), byId('connected'));
+      for (const button of byId('lists').children) {
+        button.setAttribute('aria-pressed', button.value === (library ? 'library' : list.id));
+      }
+      message.textContent = '';
+    }
+
+    function updateCount(count) {
+      byId('library-count').textContent = count;
+      byId('view-library').hidden = !count;
     }
 
     async function load() {
@@ -206,12 +268,105 @@
         const count = document.createElement('small');
         count.textContent = entry.groups.reduce((n, section) => n + section.items.length, 0);
         button.append(count);
-        button.onclick = () => choose(entry);
+        button.onclick = () => {
+          history.replaceState(null, '', location.pathname);
+          choose(entry);
+          showTab(false);
+        };
         return button;
       }));
+      const library = document.createElement('button');
+      library.value = 'library';
+      library.innerHTML = 'Library<small id="library-count"></small>';
+      library.onclick = () => {
+        history.replaceState(null, '', '#library');
+        showTab(true);
+      };
+      byId('lists').append(library);
+      updateCount(result.libraryCount);
       choose(lists.find((entry) => entry.id === list?.id) || lists[0], Math.max(0, group.selectedIndex));
-      byId('workspace').hidden = false;
+      showTab(location.hash === '#library');
     }
+
+    window.onhashchange = () => showTab(location.hash === '#library');
+
+    function resetReview() {
+      byId('review').disabled = !links.value.trim();
+      byId('selection').hidden = true;
+      saveLinks.disabled = true;
+      if (!links.value.trim()) rows.replaceChildren();
+      summary.textContent = rows.childElementCount ? 'Review again to update the list. Your edits to unchanged links will stay.' : '';
+      message.textContent = '';
+    }
+    links.oninput = resetReview;
+    // Repeated pastes also work without pressing Enter between URLs.
+    links.onpaste = (event) => {
+      const pasted = event.clipboardData.getData('text/plain');
+      if (!pasted || !/^https?:\/\//i.test(pasted.trim())) return;
+      const { value, selectionStart: start, selectionEnd: end } = links;
+      if (start !== value.length || !value.trim() || /\s$/.test(value)) return;
+      event.preventDefault();
+      links.setRangeText('\n' + pasted, start, end, 'end');
+      resetReview();
+    };
+
+    function updateSelection() {
+      const count = rows.querySelectorAll('input:checked').length;
+      saveLinks.disabled = count === 0;
+      saveLinks.textContent = count === 1 ? 'Save 1 link' : 'Save ' + count + ' links';
+    }
+    rows.onchange = updateSelection;
+    byId('review').onclick = async () => {
+      const text = links.value;
+      byId('review').disabled = true;
+      try {
+        const { items, duplicates, invalid } = await request('review', { text });
+        if (text !== links.value) return;
+        const previous = new Map([...rows.children].map((row) => [row.querySelector('a').textContent, row]));
+        rows.replaceChildren(...items.map(({ url, type }) => {
+          if (previous.has(url)) return previous.get(url);
+          const row = byId('link-row').content.firstElementChild.cloneNode(true);
+          const [include, kind, label, extra, link] = row.children;
+          include.setAttribute('aria-label', 'Save ' + url);
+          kind.setAttribute('aria-label', 'Type for ' + url);
+          label.setAttribute('aria-label', 'Title for ' + url);
+          extra.setAttribute('aria-label', 'Note for ' + url);
+          kind.value = type;
+          link.href = link.textContent = url;
+          return row;
+        }));
+        summary.textContent = [items.length + ' new', duplicates + (duplicates === 1 ? ' duplicate' : ' duplicates'), invalid + ' invalid'].join(' · ');
+        byId('selection').hidden = !items.length;
+        updateSelection();
+      } catch (error) {
+        summary.textContent = error.message;
+        byId('review').disabled = !links.value.trim();
+      }
+    };
+
+    byId('batch').onsubmit = async (event) => {
+      event.preventDefault();
+      if (byId('selection').hidden || saveLinks.disabled) return;
+      if (!connected) return connect();
+      const items = [...rows.querySelectorAll('input:checked')].map((checkbox) => {
+        const [, kind, label, extra, link] = checkbox.parentElement.children;
+        const url = link.textContent;
+        return { url, type: kind.value, title: label.value.trim() || url, note: extra.value.trim() || undefined };
+      });
+      saveLinks.disabled = true;
+      try {
+        const result = await request('library', { items });
+        links.value = '';
+        resetReview();
+        updateCount(result.count);
+        summary.textContent = 'Saved ' + result.saved + ' to Library.' +
+          (result.duplicates ? ' Skipped ' + result.duplicates + ' already saved.' : '');
+        links.focus();
+      } catch (error) {
+        summary.textContent = error.message;
+        updateSelection();
+      }
+    };
 
     async function connect() {
       byId('pair-message').textContent = '';
@@ -232,7 +387,7 @@
         connection(true);
         dialog.close();
         message.textContent = 'Connected. You can now save to your local lists.';
-        title.focus();
+        (byId('batch').hidden ? title : saveLinks).focus();
       } catch (error) { byId('pair-message').textContent = error.message; }
     };
 

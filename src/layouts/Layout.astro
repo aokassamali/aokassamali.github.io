@@ -1,5 +1,5 @@
 ---
-import { getCollection, type CollectionEntry } from 'astro:content';
+import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
 
 interface Props {
   site: CollectionEntry<'settings'>['data'];
@@ -10,9 +10,13 @@ const { site, title } = Astro.props;
 const { labels } = site;
 const section = Astro.url.pathname.split('/')[1];
 const lists = await getCollection('lists', ({ data }) => data.groups.length > 0);
+const library = await getEntry('library', 'library');
 const tabs = site.tabs
   .filter((tab) => tab !== 'log' && tab !== 'writing')
-  .filter((tab) => tab === 'about' || tab === 'projects' || lists.some((list) => list.id === tab));
+  .filter((tab) => {
+    if (tab === 'library') return section === 'library' || library?.data.items.length;
+    return tab === 'about' || tab === 'projects' || lists.some((list) => list.id === tab);
+  });
 const chapterIcons = [
   'M1 5h9v1H1z',
   'M2 3h7v1H2zM1 8h9v1H1z',

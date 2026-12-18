@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from '
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { isSeq, parseDocument } from 'yaml';
+import { entry, readLibrary, uniqueLinks } from '../src/library.mjs';
 
 const lists = ['movies', 'tv', 'games'];
 const privateDir = join(homedir(), '.local', 'share', 'asad-site');
@@ -58,6 +59,10 @@ function addEntry({ list, group, title, note = '' }) {
   if (check.errors.length || JSON.stringify(check.toJS()) !== JSON.stringify(data)) {
     return 'Could not safely add that row. The list has not changed.';
   }
+  return replaceFile(file, source, updated);
+}
+
+function replaceFile(file, source, updated) {
   if (readFileSync(file, 'utf8') !== source) return 'The list changed. Reload and try again.';
   const temp = file + '.' + randomBytes(8).toString('hex') + '.tmp';
   writeFileSync(temp, updated, { flag: 'wx' });
@@ -65,7 +70,28 @@ function addEntry({ list, group, title, note = '' }) {
   return null;
 }
 
-async function editor(req, res) {
+function reviewLinks(text) {
+  const links = text.trim().split(/\s+|[,;](?=https?:\/\/)/i)
+    .filter(Boolean).map((value) => ({ url: value.replace(/[,;]$/, '') }));
+  return uniqueLinks(readLibrary().data.items, links);
+}
+
+function saveLinks(input) {
+  const { file, source, data } = readLibrary();
+  const parsed = entry.array().min(1).safeParse(input);
+  if (!parsed.success) return { error: 'Check the links, titles and types before saving.' };
+  const { items, duplicates } = uniqueLinks(data.items, parsed.data);
+  if (items.length) {
+    const now = new Date();
+    const date = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    data.items.unshift(...items.map((item) => ({ date, ...item })));
+    const error = replaceFile(file, source, JSON.stringify(data, null, 2) + '\n');
+    if (error) return { error };
+  }
+  return { saved: items.length, duplicates, count: data.items.length };
+}
+
+export default async function editor(req, res) {
   const json = (status, body) => {
     res.writeHead(status, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify(body));
@@ -87,7 +113,7 @@ async function editor(req, res) {
     const connected = authorized(req.headers['x-editor-key']);
     if (req.method === 'GET' && req.url === '/lists') {
       const entries = lists.map((id) => ({ id, ...readList(id).data }));
-      return json(200, { connected, lists: entries });
+      return json(200, { connected, lists: entries, libraryCount: readLibrary().data.items.length });
     }
     if (req.method !== 'POST' || origin !== 'http://' + host || req.headers['content-type'] !== 'application/json') {
       return json(403, { error: 'Open the editor in its own local tab.' });
@@ -96,7 +122,7 @@ async function editor(req, res) {
     req.setEncoding('utf8');
     for await (const chunk of req) {
       body += chunk;
-      if (body.length > 16384) return json(413, { error: 'Please shorten the title or note.' });
+      if (body.length > 524288) return json(413, { error: 'Please split this into smaller batches.' });
     }
     const input = JSON.parse(body);
     if ((req.url === '/code' || req.url === '/connect') && pairing?.tries === 0 && Date.now() < pairing.expires) {
@@ -122,8 +148,16 @@ async function editor(req, res) {
       if (!existsSync(keyFile)) writeFileSync(keyFile, randomBytes(32).toString('hex'), { mode: 0o600, flag: 'wx' });
       return json(200, { key: readFileSync(keyFile, 'utf8') });
     }
-    if (req.url !== '/add') return json(404, { error: 'Unknown action.' });
+    if (req.url === '/review') {
+      if (typeof input.text !== 'string') return json(400, { error: 'Paste links to review.' });
+      return json(200, reviewLinks(input.text));
+    }
     if (!connected) return json(403, { error: 'Connect this browser before saving.' });
+    if (req.url === '/library') {
+      const result = saveLinks(input.items);
+      return json(result.error ? 400 : 200, result);
+    }
+    if (req.url !== '/add') return json(404, { error: 'Unknown action.' });
     const error = addEntry(input);
     return error ? json(400, { error }) : json(200, {});
   } catch (error) {
@@ -131,10 +165,3 @@ async function editor(req, res) {
     json(400, { error: 'Could not process the list. Check the terminal for details.' });
   }
 }
-
-export default {
-  name: 'local-list-editor',
-  hooks: {
-    'astro:server:setup': ({ server }) => server.middlewares.use('/edit', editor),
-  },
-};

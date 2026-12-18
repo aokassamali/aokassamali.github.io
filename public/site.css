@@ -89,6 +89,10 @@ body { margin: 0; }
 
 /* ---------- lists ---------- */
 .list { margin-top: 50px; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 14px; font-size: 18px; }
+.filters a[aria-current] { color: var(--head); text-decoration: none; }
+.library .label { text-transform: capitalize; }
+.library .what { overflow-wrap: anywhere; }
 .list.open { margin-top: 70px; border-top: 1px solid var(--head); }
 .list-head { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; padding-bottom: 8px; border-bottom: 1px solid var(--head); }
 .list-head h2, .prose h2 { color: var(--head); font-size: 24px; font-weight: 800; line-height: 1.2; }
@@ -164,11 +168,15 @@ body { margin: 0; }
 /* ---------- smaller windows and phones ---------- */
 @media (max-width: 1180px) { .top { max-width: calc(100% - 330px); } }
 @media (max-width: 800px) { .nav { font-size: 18px; gap: 12px; } }
+@media (min-width: 701px) and (max-width: 880px) {
+  .nav:has(a:nth-child(6)) { font-size: 15px; gap: 8px; }
+}
 @media (max-width: 700px) {
   .scene, .inner .scene { width: 390px; }
   .top { flex-direction: column; align-items: flex-start; gap: 14px; max-width: none; }
   .name { width: auto; }
   .nav { width: 100%; max-width: 413px; justify-content: space-between; gap: 6px; font-size: clamp(16px, 4.8vw, 21px); }
+  .nav:has(a:nth-child(6)) { max-width: 500px; font-size: clamp(14px, 4.3vw, 21px); gap: 4px; }
   .nav a { padding: 11px 0; }
   .lion-button, .inner .lion-button { width: 115px; height: 102px; }
   .lion-note, .inner .lion-note { top: 100px; left: 20px; right: 20px; width: auto; }
@@ -186,5 +194,9 @@ body { margin: 0; }
   .pick span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .chart text { font-size: 24px; }
   .chart .tip text { font-size: 16px; }
+}
+@media (max-width: 350px) {
+  .nav:has(a:nth-child(6)) { width: calc(100% + 12px); margin-inline: -11px; }
+  .filters { column-gap: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { .page, .page * { transition: none !important; } }
