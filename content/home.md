@@ -1,3 +1,1 @@
-Hi, I’m Asad. Right now I’m learning reinforcement learning by building an agent that plays [Slay the Spire 2](/projects/slay-the-spire-2/). Before that I studied economics and math at Berkeley and worked at Bain and FalconX.
-
-This is where I keep my projects, and a list of what I’m reading, watching and playing.
+This is mostly an archive of things I've enjoyed throughout the internet. Though there's probably vast amounts of things I found interesting that aren't here, hopefully I'll be rediscover them and add them here for bookkeeping. In the future, I'd also like to use it to hone my thoughts on the variety of topics that I'm interested in. 
