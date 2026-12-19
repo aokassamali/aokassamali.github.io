@@ -76,6 +76,9 @@ body { margin: 0; }
 [data-ch="6"] .a-line, .a-line.loaded { -webkit-mask-image: url("../art/line.webp"); mask-image: url("../art/line.webp"); }
 
 .lion-button { position: absolute; top: 0; right: 0; width: 340px; height: 400px; z-index: 2; border: 0; padding: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+/* A short introduction can put Home links inside the lion's clickable area. */
+.page:not(.inner) .wrap a { position: relative; z-index: 3; }
+.page:not(.inner) .list-head a { text-shadow: 0 1px 3px var(--ground), 0 0 6px var(--ground); }
 .inner .lion-button { width: 238px; height: 280px; }
 .page .lion-button:focus-visible { outline-offset: -10px; }
 .lion-note { position: absolute; top: min(394px, 100vh - 200px); right: 24px; width: 340px; box-sizing: border-box; z-index: 6; padding: 15px 18px 16px; background: var(--ground); border: 1px solid var(--meta); font-size: 19px; line-height: 1.4; opacity: 0; visibility: hidden; transition: opacity .2s .1s, visibility .2s .1s; }
