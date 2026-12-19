@@ -5,7 +5,8 @@ import { readFileSync } from 'node:fs';
 import { extractFrontmatter } from '@astrojs/markdown-remark';
 import { parse } from 'yaml';
 import { logId, postFields, slug } from './journal.mjs';
-import { librarySchema, webLink } from './library.mjs';
+import { librarySchema } from './library.mjs';
+import { homeFields, latelyItems } from './home.mjs';
 import { projectFields, parseRuns, runFields } from './projects.mjs';
 
 const text = z.string().trim().min(1);
@@ -65,6 +66,11 @@ const settings = defineCollection({
   }),
 });
 
+const homeSettings = defineCollection({
+  loader: glob({ base: './content', pattern: 'home.yaml' }),
+  schema: homeFields,
+});
+
 const pages = defineCollection({
   loader: glob({ base: './content', pattern: ['about.md', 'home.md'] }),
   schema: z.strictObject({}),
@@ -75,14 +81,7 @@ const lately = defineCollection({
   loader: file('content/lately.yaml', {
     parser: (source) => ({ lately: { items: parse(source) ?? [] } }),
   }),
-  schema: z.strictObject({
-    items: z.array(z.strictObject({
-      label: text,
-      title: text,
-      by: optionalText,
-      link: z.union([webLink, z.literal('')]).nullish(),
-    })),
-  }),
+  schema: z.strictObject({ items: latelyItems }),
 });
 
 const group = z.strictObject({
@@ -144,4 +143,4 @@ const writing = defineCollection({
   schema: postFields,
 });
 
-export const collections = { settings, pages, lately, lists, library, projects, runs, log, writing };
+export const collections = { settings, homeSettings, pages, lately, lists, library, projects, runs, log, writing };

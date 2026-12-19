@@ -4,14 +4,17 @@ import EntryRows from '../components/EntryRows.astro';
 import { excerpt, getLog, getPosts, getProjects } from '../entries';
 import Layout from '../layouts/Layout.astro';
 
-const [settings, home, lately, log, posts, projects] = await Promise.all([
+const [settings, home, lately, log, posts, projects, headings] = await Promise.all([
   getEntry('settings', 'site'), getEntry('pages', 'home'), getEntry('lately', 'lately'),
-  getLog(), getPosts(), getProjects(),
+  getLog(), getPosts(), getProjects(), getEntry('homeSettings', 'home'),
 ]);
 if (!settings) throw new Error('Missing content/site.yaml');
+if (!headings) throw new Error('Missing content/home.yaml');
 const { labels } = settings.data;
+const sections = headings.data;
 const Intro = home?.body?.trim() && (await render(home)).Content;
-const featured = projects.filter((project) => project.body?.trim());
+const visible = new Map(projects.map(project => [project.id, project]));
+const featured = sections.project_ids.map(id => visible.get(id)).filter(project => project !== undefined);
 const items = lately?.data.items ?? [];
 ---
 
@@ -19,25 +22,25 @@ const items = lately?.data.items ?? [];
   {Intro && <section class="intro"><Intro /></section>}
   {log.length > 0 && (
     <section class="list" id="log">
-      <div class="list-head"><h2>{labels.log}</h2><a href="/log/">{labels.all_entries}</a></div>
+      <div class="list-head"><h2>{sections.log}</h2><a href="/log/">{sections.all_entries}</a></div>
       <EntryRows entries={log.slice(0, 3)} labels={labels} />
     </section>
   )}
   {posts.length > 0 && (
     <section class="list writing" id="writing">
-      <div class="list-head"><h2>{labels.writing}</h2><a href="/writing/">{labels.all_posts}</a></div>
+      <div class="list-head"><h2>{sections.writing}</h2><a href="/writing/">{sections.all_posts}</a></div>
       <EntryRows entries={posts.slice(0, 5)} labels={labels} />
     </section>
   )}
   {featured.length > 0 && (
     <section class="list projects" id="projects">
-      <div class="list-head"><h2>{labels.projects}</h2><a href="/projects/">{labels.all_projects}</a></div>
+      <div class="list-head"><h2>{sections.projects}</h2><a href="/projects/">{sections.all_projects}</a></div>
       <EntryRows entries={featured} labels={labels} />
     </section>
   )}
   {items.length > 0 && (
     <section class="list" id="lately">
-      <div class="list-head"><h2>{labels.lately}</h2></div>
+      <div class="list-head"><h2>{sections.lately}</h2></div>
       {items.map(({ label, title, by, link }) => (
         <div class="row">
           <span class="label">{label}</span>

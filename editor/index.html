@@ -22,7 +22,7 @@
     button { cursor: pointer; border: 0; padding: 0; background: none; }
     button:hover, .text-button { color: var(--head); }
     button:disabled { cursor: default; opacity: .55; }
-    nav { flex-wrap: wrap; gap: 12px 30px; margin: 44px 0 38px; border-bottom: 1px solid var(--rule); }
+    nav { flex-wrap: wrap; gap: 12px 22px; margin: 34px 0 38px; border-bottom: 1px solid var(--rule); }
     nav button { padding: 0 0 12px; border-bottom: 2px solid transparent; }
     nav [aria-pressed="true"] { color: var(--head); border-color: currentColor; }
     nav small { margin-left: 6px; }
@@ -70,7 +70,38 @@
     .compose .preview-head { flex-wrap: wrap; }
     .compose .actions { margin-top: 18px; }
     #draft-picker, #project-picker, input[type=date], input[type=month] { font-size: 18px; }
-    #project-fields { border: 0; padding: 0; margin: 0; min-width: 0; }
+    fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+    header { flex-wrap: wrap; }
+    #review-site { margin-left: auto; }
+    .local-note { display: block; margin-top: 14px; }
+    .page-edit { max-width: 850px; }
+    .page-edit details { margin-top: 24px; padding: 12px 0; border-block: 1px solid var(--rule); }
+    .page-edit details + details { margin-top: 0; border-top: 0; }
+    .page-edit .fields { grid-template-columns: minmax(0, 5fr) minmax(0, 3fr); }
+    .page-edit .fields label { margin-top: 12px; font-size: 18px; }
+    .page-edit .fields input { font-size: 20px; }
+    #home-projects { margin-top: 24px; border-top: 1px solid var(--rule); padding-top: 16px; }
+    #home-projects h3 { font-size: 24px; color: var(--head); }
+    #featured { margin-top: 12px; }
+    .featured-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 9px 0; border-bottom: 1px solid var(--rule); }
+    .featured-title { flex: 1 1 230px; overflow-wrap: anywhere; }
+    .featured-row .lately-tools { gap: 16px; }
+    #add-featured { width: min(100%, 400px); margin-top: 12px; font-size: 18px; }
+    summary { color: var(--head); cursor: pointer; }
+    .lately-row { display: grid; grid-template-columns: 135px minmax(0, 1fr) 148px auto; gap: 10px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--rule); }
+    .lately-row input { font-size: 18px; min-width: 0; padding: 7px; }
+    .lately-row input[type=url] { grid-column: 1 / -1; }
+    .lately-tools { display: flex; gap: 10px; }
+    .lately-tools button { min-width: 24px; font-size: 18px; }
+    #add-lately { margin: 12px 0 4px; }
+    #release { width: min(800px, 94vw); max-height: 88vh; overflow-wrap: anywhere; }
+    #changes details { margin-top: 16px; }
+    #changes pre { font: 18px/1.45 Alegreya, Georgia, serif; color: var(--text); white-space: pre-wrap; margin-top: 8px; }
+    #changes pre span { display: block; padding: 3px 0 3px 20px; text-indent: -20px; }
+    #changes .added { color: var(--head); }
+    #changes .removed { color: var(--meta); text-decoration: line-through; }
+    #release .actions { margin-top: 18px; }
+    #release a { text-decoration: underline; }
     #log-date { max-width: 195px; }
     .preview { margin: 25px 0 0; }
     .preview h3 { color: var(--head); font-size: 24px; padding-bottom: 8px; border-bottom: 1px solid var(--head); }
@@ -83,13 +114,19 @@
     .page dialog p { margin-top: 12px; }
     @media (max-width: 740px) {
       .columns { grid-template-columns: 1fr; gap: 26px; }
-      .fields { grid-template-columns: 1fr; gap: 0; }
+      .fields, .page-edit .fields { grid-template-columns: 1fr; gap: 0; }
       main { padding-top: 26px; }
       h1 { font-size: 34px; }
       nav { gap: 14px; margin: 32px 0 24px; flex-wrap: wrap; font-size: 18px; }
       .link-row { grid-template-columns: auto minmax(0, 1fr); }
       .link-row input[type=text] { grid-column: 2; }
       nav small { display: none; }
+      .lately-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+      .lately-row .activity-title, .lately-tools { grid-column: 1 / -1; }
+      .lately-row .activity-by { grid-column: 2; grid-row: 1; }
+      .lately-tools { justify-content: space-between; }
+      #review-site { font-size: 18px; padding: 8px 12px; }
+      #release { padding: 18px; }
     }
   </style>
 </head>
@@ -109,8 +146,94 @@
         <path d="M10 0h1v11h-1zM0 10h9v1H0zM8 6h1v5H8zM6 6h1v5H6zM4 6h1v5H4zM2 4h1v7H2zM0 4h3v1H0z"></path>
       </svg>
       <h1>Site editor</h1>
+      <button type="button" class="primary" id="review-site">Review &amp; publish</button>
     </header>
+    <small class="local-note">Save to preview on this computer. Review and confirm to publish on asadkassamali.com.</small>
     <nav id="lists" aria-label="Choose what to edit"></nav>
+    <form class="compose page-edit" id="home-form" hidden>
+      <div class="preview-head">
+        <h2>Home</h2>
+        <a href="/" target="_blank" rel="noopener">Preview Home ↗</a>
+      </div>
+      <fieldset disabled>
+        <label for="home-body">Introduction <small>Leave a blank line between paragraphs.</small></label>
+        <textarea id="home-body" rows="6"></textarea>
+        <small>For a link, use [text](address).</small>
+        <section id="home-projects">
+          <h3>Projects on Home</h3>
+          <small>Choose projects and their order here. Removing one keeps it on the Projects page.</small>
+          <div class="fields">
+            <label>Section title<input name="projects" required></label>
+            <label>Link to all projects<input name="all_projects" required></label>
+          </div>
+          <div id="featured"></div>
+          <select id="add-featured" aria-label="Add a project to Home"></select>
+          <small id="featured-hint"></small>
+        </section>
+        <details>
+          <summary>Other section titles and links</summary>
+          <small>These labels only appear on Home. Empty sections stay hidden.</small>
+          <div class="fields">
+            <label>Log title<input name="log" required></label>
+            <label>Link to all entries<input name="all_entries" required></label>
+            <label>Writing title<input name="writing" required></label>
+            <label>Link to all posts<input name="all_posts" required></label>
+            <label>Lately title<input name="lately" required></label>
+          </div>
+        </details>
+        <details>
+          <summary>Lately items <span id="lately-count"></span></summary>
+          <small>Choose what appears on Home, independently of Library. Author and link are optional.</small>
+          <div id="lately-rows"></div>
+          <button type="button" class="text-button" id="add-lately">+ Add item</button>
+        </details>
+      </fieldset>
+      <div class="actions"><button class="primary" disabled>Save Home</button></div>
+    </form>
+    <template id="featured-row">
+      <div class="featured-row">
+        <span class="featured-title"></span>
+        <div class="lately-tools">
+          <button type="button" data-action="edit">Edit</button>
+          <button type="button" data-action="up">↑</button>
+          <button type="button" data-action="down">↓</button>
+          <button type="button" data-action="remove">Remove</button>
+        </div>
+      </div>
+    </template>
+    <template id="lately-row">
+      <div class="lately-row">
+        <input name="label" placeholder="Label" aria-label="Label" required>
+        <input name="title" class="activity-title" placeholder="Title" aria-label="Title" required>
+        <input name="by" class="activity-by" placeholder="Author" aria-label="Author">
+        <div class="lately-tools">
+          <button type="button" data-action="link">Link</button>
+          <button type="button" data-action="up" aria-label="Move up">↑</button>
+          <button type="button" data-action="down" aria-label="Move down">↓</button>
+          <button type="button" data-action="remove">Remove</button>
+        </div>
+        <input type="url" name="link" aria-label="Link" placeholder="https://…" hidden>
+      </div>
+    </template>
+    <form class="compose page-edit" id="about-form" hidden>
+      <div class="preview-head">
+        <h2>About</h2>
+        <a href="/about/" target="_blank" rel="noopener">Preview About ↗</a>
+      </div>
+      <fieldset disabled>
+        <label for="about-body">About text <small>Leave a blank line between paragraphs.</small></label>
+        <textarea id="about-body" rows="9"></textarea>
+        <small>For a link, use [text](address).</small>
+        <details>
+          <summary>Contact details</summary>
+          <label>Section title<input name="heading" required></label>
+          <label>Email<input name="email" type="email" required></label>
+          <label>GitHub<input name="github" type="url" required></label>
+          <label>LinkedIn<input name="linkedin" type="url" required></label>
+        </details>
+      </fieldset>
+      <div class="actions"><button class="primary" disabled>Save About</button></div>
+    </form>
     <form class="compose" id="log-form" hidden>
       <div class="preview-head">
         <h2>Add a log entry</h2>
@@ -245,6 +368,17 @@
     </template>
     <p class="status" id="message" role="status"></p>
   </main>
+  <dialog id="release" aria-labelledby="release-title">
+    <h2 id="release-title">Review saved changes</h2>
+    <p id="release-status" role="status"></p>
+    <div id="changes"></div>
+    <div class="actions">
+      <button type="button" class="primary" id="confirm-release" hidden>Confirm &amp; publish</button>
+      <button type="button" id="close-release">Cancel</button>
+      <a href="https://github.com/aokassamali/aokassamali.github.io/actions/workflows/deploy.yml" id="deploy-status" target="_blank" rel="noopener" hidden>Check deployment ↗</a>
+      <a href="https://asadkassamali.com/" id="live-site" target="_blank" rel="noopener" hidden>Open live site ↗</a>
+    </div>
+  </dialog>
   <dialog aria-labelledby="pair-title">
     <form id="pair">
       <h2 id="pair-title">Connect this browser</h2>
@@ -266,7 +400,7 @@
     const note = byId('note');
     const group = byId('group');
     const message = byId('message');
-    const dialog = document.querySelector('dialog');
+    const dialog = byId('pair').closest('dialog');
     const names = { movies: 'movie', tv: 'TV show', games: 'game' };
     let list, connected;
 
@@ -348,7 +482,7 @@
 
     function showTab() {
       const tab = location.hash.slice(1);
-      const panel = { library: 'batch', writing: 'writing-form', log: 'log-form', projects: 'project-form' };
+      const panel = { home: 'home-form', about: 'about-form', library: 'batch', writing: 'writing-form', log: 'log-form', projects: 'project-form' };
       const active = Object.hasOwn(panel, tab) ? tab : list.id;
       byId('workspace').hidden = active !== list.id;
       for (const [id, form] of Object.entries(panel)) byId(form).hidden = id !== active;
@@ -358,6 +492,7 @@
         button.setAttribute('aria-pressed', button.value === active);
       }
       message.textContent = '';
+      if (active === 'home' || active === 'about') loadPage(active);
       if (active === 'writing') loadDrafts();
       if (active === 'projects') loadProjects();
     }
@@ -385,13 +520,13 @@
         };
         return button;
       }));
-      for (const id of ['library', 'log', 'writing', 'projects']) {
+      for (const id of ['library', 'log', 'writing', 'projects', 'home', 'about']) {
         const button = document.createElement('button');
         button.value = id;
         button.textContent = id[0].toUpperCase() + id.slice(1);
         const count = document.createElement('small');
         count.id = id + '-count';
-        button.append(count);
+        if (id !== 'home' && id !== 'about') button.append(count);
         button.onclick = () => {
           history.replaceState(null, '', '#' + id);
           showTab();
@@ -551,6 +686,8 @@
         const file = pendingFile;
         dialog.close();
         message.textContent = 'Connected. You can now save on this computer.';
+        if (!byId('home-form').hidden) await loadPage('home');
+        if (!byId('about-form').hidden) await loadPage('about');
         if (!byId('batch').hidden) fillDetails();
         if (!byId('project-form').hidden) await loadProjects();
         if (!byId('writing-form').hidden) {
@@ -559,6 +696,258 @@
         }
         document.querySelector('form:not([hidden]) input:not([hidden]), form:not([hidden]) textarea')?.focus();
       } catch (error) { byId('pair-message').textContent = error.message; }
+    };
+
+    const activities = byId('lately-rows');
+    const pageNames = { home: 'Home', about: 'About' };
+    const unsaved = new Set();
+
+    function updateOrder() {
+      byId('lately-count').textContent = '(' + activities.childElementCount + ')';
+      for (const row of activities.children) {
+        row.querySelector('[data-action="up"]').disabled = !row.previousElementSibling;
+        row.querySelector('[data-action="down"]').disabled = !row.nextElementSibling;
+      }
+    }
+
+    function addActivity(item = {}) {
+      const row = byId('lately-row').content.firstElementChild.cloneNode(true);
+      for (const input of row.querySelectorAll('input')) input.value = item[input.name] || '';
+      const url = row.querySelector('[name="link"]');
+      const toggle = row.querySelector('[data-action="link"]');
+      url.hidden = !url.value;
+      toggle.setAttribute('aria-expanded', !url.hidden);
+      row.onclick = event => {
+        const action = event.target.dataset.action;
+        if (!action) return;
+        if (action === 'link') {
+          url.hidden = !url.hidden;
+          toggle.setAttribute('aria-expanded', !url.hidden);
+          if (!url.hidden) url.focus();
+          return;
+        }
+        if (action === 'remove') row.remove();
+        if (action === 'up') activities.insertBefore(row, row.previousElementSibling);
+        if (action === 'down') activities.insertBefore(row.nextElementSibling, row);
+        updateOrder();
+        byId('home-form').dispatchEvent(new Event('input'));
+        if (action === 'remove') byId('add-lately').focus();
+        else if (!event.target.disabled) event.target.focus();
+        else row.querySelector('input').focus();
+      };
+      activities.append(row);
+      return row;
+    }
+
+    byId('add-lately').onclick = () => {
+      addActivity().querySelector('input').focus();
+      updateOrder();
+      byId('home-form').dispatchEvent(new Event('input'));
+    };
+
+    const featured = byId('featured');
+    const addFeatured = byId('add-featured');
+    let homeChoices = [];
+    let featuredIds = [];
+
+    function displayFeatured() {
+      featured.replaceChildren();
+      featuredIds = featuredIds.filter(id => homeChoices.some(item => item.id === id));
+      for (const [index, id] of featuredIds.entries()) {
+        const item = homeChoices.find(option => option.id === id);
+        const row = byId('featured-row').content.firstElementChild.cloneNode(true);
+        row.querySelector('.featured-title').textContent = item.title;
+        for (const button of row.querySelectorAll('button')) {
+          const action = button.dataset.action;
+          const label = { edit: 'Edit', up: 'Move up', down: 'Move down', remove: 'Remove from Home' }[action];
+          button.setAttribute('aria-label', label + ' ' + item.title);
+          button.disabled = (action === 'up' && index === 0) || (action === 'down' && index === featuredIds.length - 1);
+          button.onclick = async () => {
+            if (action === 'edit') {
+              if (projectEdited && project?.id !== id && !confirm('Discard unsaved changes and switch projects?')) return;
+              try {
+                if (!projectEdited || project?.id !== id) showProjects(await request('projects', {}), id);
+                byId('lists').querySelector('[value="projects"]').click();
+                projectTitle.focus();
+              } catch (error) { message.textContent = error.message; }
+              return;
+            }
+            featuredIds.splice(index, 1);
+            const next = index + (action === 'up' ? -1 : 1);
+            if (action !== 'remove') featuredIds.splice(next, 0, id);
+            displayFeatured();
+            byId('home-form').dispatchEvent(new Event('input'));
+            const moved = featured.children[next];
+            const target = moved?.querySelector('[data-action="' + action + '"]:enabled');
+            if (action === 'remove') addFeatured.focus();
+            else (target || moved.querySelector('[data-action="edit"]')).focus();
+          };
+        }
+        featured.append(row);
+      }
+      const remaining = homeChoices.filter(item => !featuredIds.includes(item.id));
+      addFeatured.replaceChildren(new Option(remaining.length ? '+ Add a project to Home' : 'No more projects to add', ''),
+        ...remaining.map(item => new Option(item.title, item.id)));
+      addFeatured.disabled = !remaining.length;
+      byId('featured-hint').textContent = featuredIds.length ? '' : 'This section will be hidden until you add a project.';
+    }
+
+    addFeatured.onchange = () => {
+      if (!addFeatured.value) return;
+      featuredIds.push(addFeatured.value);
+      displayFeatured();
+      byId('home-form').dispatchEvent(new Event('input'));
+    };
+
+    function fillPage(page) {
+      const form = byId(page.id + '-form');
+      form.dataset.revision = page.revision;
+      byId(page.id + '-body').value = page.body;
+      if (page.id === 'home') {
+        homeChoices = page.choices;
+        featuredIds = page.sections.project_ids;
+        for (const [name, value] of Object.entries(page.sections)) {
+          if (name !== 'project_ids') form.elements.namedItem(name).value = value;
+        }
+        displayFeatured();
+        activities.replaceChildren();
+        page.items.forEach(addActivity);
+        updateOrder();
+      } else {
+        for (const [name, value] of Object.entries(page.contact)) form.elements[name].value = value;
+      }
+      form.querySelector('fieldset').disabled = false;
+      form.querySelector('.primary').disabled = true;
+      unsaved.delete(page.id);
+    }
+
+    async function loadPage(id) {
+      const form = byId(id + '-form');
+      if (!connected) {
+        message.textContent = 'Connect this browser to edit ' + pageNames[id] + '.';
+        return;
+      }
+      if (unsaved.has(id) || form.dataset.loading) return;
+      form.dataset.loading = 'true';
+      form.querySelector('fieldset').disabled = true;
+      try { fillPage(await request('page', { id })); }
+      catch (error) { message.textContent = error.message; }
+      finally { delete form.dataset.loading; }
+    }
+
+    for (const id of Object.keys(pageNames)) {
+      const form = byId(id + '-form');
+      const save = form.querySelector('.primary');
+      form.oninput = () => {
+        unsaved.add(id);
+        save.disabled = false;
+        message.textContent = '';
+      };
+      form.addEventListener('invalid', event => {
+        const panel = event.target.closest('details');
+        if (panel) panel.open = true;
+        event.target.hidden = false;
+      }, true);
+      form.onsubmit = async event => {
+        event.preventDefault();
+        const data = { id, revision: form.dataset.revision, body: byId(id + '-body').value };
+        if (id === 'home') {
+          data.sections = Object.fromEntries(Array.from(form.querySelectorAll('.fields input'),
+            input => [input.name, input.value]));
+          data.sections.project_ids = featuredIds;
+          data.items = Array.from(activities.children, row =>
+            Object.fromEntries(Array.from(row.querySelectorAll('input'), input => [input.name, input.value])));
+        } else data.contact = Object.fromEntries(new FormData(form));
+        save.disabled = form.querySelector('fieldset').disabled = true;
+        try {
+          fillPage(await request('save-page', data));
+          message.textContent = pageNames[id] + ' saved locally. Preview the page or choose Review & publish.';
+        } catch (error) {
+          message.textContent = error.message;
+          save.disabled = false;
+        } finally { form.querySelector('fieldset').disabled = false; }
+      };
+    }
+    window.addEventListener('beforeunload', event => {
+      if (unsaved.size) { event.preventDefault(); event.returnValue = true; }
+    });
+
+    const release = byId('release');
+    const releaseStatus = byId('release-status');
+    const confirmRelease = byId('confirm-release');
+    const closeRelease = byId('close-release');
+    let approval;
+
+    function showChange({ path, patch }) {
+      const labels = {
+        'home.md': 'Home · Introduction', 'home.yaml': 'Home · Section titles and projects',
+        'about.md': 'About', 'lately.yaml': 'Home · Lately',
+        'site.yaml': 'Contact details and site settings', 'library.json': 'Library',
+        'lists/movies.yaml': 'Movies', 'lists/tv.yaml': 'TV shows', 'lists/games.yaml': 'Games',
+      };
+      const file = path.slice('content/'.length);
+      const details = document.createElement('details');
+      details.open = true;
+      const heading = document.createElement('summary');
+      heading.textContent = (labels[file] || file) + (patch.includes('\ndeleted file mode ') ? ' (delete)' : '');
+      const changes = document.createElement('pre');
+      let started = false;
+      for (const line of patch.split('\n')) {
+        if (line.startsWith('@@ ')) {
+          if (started) changes.append('…\n');
+          started = true;
+        } else if (started) {
+          const part = document.createElement('span');
+          part.className = line.startsWith('+') ? 'added' : line.startsWith('-') ? 'removed' : '';
+          part.textContent = (part.className === 'added' ? '+   ' : part.className === 'removed' ? '−   ' : '    ') + line.slice(1);
+          changes.append(part);
+        }
+      }
+      if (!started) changes.textContent = patch;
+      details.append(heading, changes);
+      return details;
+    }
+
+    closeRelease.onclick = () => release.close();
+    release.oncancel = event => { if (closeRelease.disabled) event.preventDefault(); };
+    byId('review-site').onclick = async () => {
+      if (!connected) return connect();
+      approval = undefined;
+      confirmRelease.hidden = byId('deploy-status').hidden = byId('live-site').hidden = true;
+      byId('changes').replaceChildren();
+      closeRelease.textContent = 'Close';
+      releaseStatus.textContent = 'Checking saved files…';
+      release.showModal();
+      if (unsaved.size) {
+        releaseStatus.textContent = 'Save your edits to ' + [...unsaved].map(id => pageNames[id]).join(' and ') + ' before reviewing.';
+        return;
+      }
+      try {
+        const { changes, token } = await request('review-site', {});
+        if (!changes.length) {
+          releaseStatus.textContent = 'No saved changes to publish. Private drafts stay on this computer.';
+          return;
+        }
+        byId('changes').append(...changes.map(showChange));
+        releaseStatus.textContent = 'Confirm to send all the changes below to your public GitHub repository and publish the site. Private drafts stay here.';
+        approval = token;
+        closeRelease.textContent = 'Cancel';
+        confirmRelease.hidden = false;
+      } catch (error) { releaseStatus.textContent = error.message; }
+    };
+    confirmRelease.onclick = async () => {
+      if (!approval) return;
+      const token = approval;
+      approval = undefined;
+      confirmRelease.hidden = closeRelease.disabled = true;
+      byId('changes').replaceChildren();
+      releaseStatus.textContent = 'Checking the build and links before sending to GitHub…';
+      try {
+        const { warning } = await request('publish-site', { token });
+        releaseStatus.textContent = warning || 'Sent to GitHub. Your changes will appear after GitHub finishes deploying the site.';
+        byId('deploy-status').hidden = byId('live-site').hidden = false;
+      } catch (error) { releaseStatus.textContent = error.message; }
+      finally { closeRelease.disabled = false; closeRelease.textContent = 'Close'; closeRelease.focus(); }
     };
 
     const projectPicker = byId('project-picker');
@@ -632,6 +1021,10 @@
           body: byId('project-body').value, showcase: byId('project-showcase').checked,
         });
         showProjects(result.projects, result.id);
+        if (unsaved.has('home')) {
+          homeChoices = result.projects.filter(item => item.showcase !== false);
+          displayFeatured();
+        }
         message.textContent = project.showcase === false ? 'Saved locally and hidden from the site.' : 'Saved locally for the next site build.';
       } catch (error) { message.textContent = error.message; }
       finally { byId('project-fields').disabled = byId('save-project').disabled = false; }

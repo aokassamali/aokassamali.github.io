@@ -9,6 +9,8 @@ import { logCount } from '../src/journal.mjs';
 import { addLog, changeDraft, listDrafts } from './journal.mjs';
 import { importDocument } from './import.mjs';
 import { listProjects, saveProject } from './projects.mjs';
+import { getPage, savePage } from './pages.mjs';
+import { releaseSite } from './publish.mjs';
 
 const lists = ['movies', 'tv', 'games'];
 const privateDir = join(homedir(), '.local', 'share', 'asad-site');
@@ -176,6 +178,18 @@ export default async function editor(req, res, refreshContent) {
       return json(200, reviewLinks(input.text));
     }
     if (!connected) return json(403, { error: 'Connect this browser before saving.' });
+    if (req.url === '/review-site' || req.url === '/publish-site') {
+      const result = await releaseSite(req.url.slice(1), input.token);
+      return json(result.error ? 400 : 200, result);
+    }
+    if (req.url === '/page' || req.url === '/save-page') {
+      if (!['home', 'about'].includes(input.id)) return json(400, { error: 'Choose Home or About.' });
+      if (req.url === '/page') return json(200, getPage(input.id));
+      const result = savePage(input);
+      if (result.error) return json(400, result);
+      await refreshContent();
+      return json(200, result);
+    }
     if (req.url === '/projects') return json(200, listProjects());
     if (req.url === '/project') {
       const result = saveProject(input);
@@ -206,6 +220,6 @@ export default async function editor(req, res, refreshContent) {
   } catch (error) {
     if (req.url === '/import') return json(400, { error: 'Could not import this document.' });
     console.error(error);
-    json(400, { error: 'Could not process the list. Check the terminal for details.' });
+    json(400, { error: 'Could not process this request. Check the terminal for details.' });
   }
 }
