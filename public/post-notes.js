@@ -1,5 +1,48 @@
 const post = document.querySelector('article');
 const page = document.getElementById('top');
+
+// On phones, repeat wide table headers beside the corresponding values.
+for (const table of post.querySelectorAll('figure table')) {
+  const headers = table.tHead?.rows[0]?.cells;
+  if (!headers || headers.length < 4) continue;
+  for (const row of table.tBodies[0].rows) {
+    for (const cell of row.cells) cell.dataset.label = headers[cell.cellIndex].textContent;
+  }
+  table.classList.add('wide');
+}
+
+// Move the drawing into a native dialog instead of duplicating SVG marker IDs.
+for (const drawing of post.querySelectorAll('.drawing')) {
+  const svg = drawing.querySelector('svg');
+  const label = svg.getAttribute('aria-label');
+  const open = document.createElement('button');
+  open.type = 'button';
+  open.setAttribute('aria-label', 'Enlarge ' + label);
+  open.setAttribute('aria-haspopup', 'dialog');
+  drawing.append(open);
+  open.onclick = () => {
+    const view = document.createElement('dialog');
+    view.className = 'figure-view';
+    view.setAttribute('aria-label', label);
+    const close = document.createElement('button');
+    close.setAttribute('aria-label', 'Close figure');
+    close.textContent = '×';
+    close.onclick = () => view.close();
+    const scroll = document.createElement('div');
+    scroll.tabIndex = 0;
+    drawing.style.height = svg.getBoundingClientRect().height + 'px';
+    scroll.append(svg);
+    view.append(close, scroll);
+    page.append(view);
+    view.onclick = event => { if (event.target === view) view.close(); };
+    view.onclose = () => {
+      drawing.prepend(svg);
+      drawing.style.height = '';
+      view.remove();
+    };
+    view.showModal();
+  };
+}
 function targetOf(hash) {
   try { return document.getElementById(decodeURIComponent(hash.slice(1))); }
   catch { return null; }

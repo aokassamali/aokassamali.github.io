@@ -4,6 +4,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { parseFrontmatter } from '@astrojs/markdown-remark';
 import { z } from 'astro/zod';
+import { figureNames } from '../src/post-figures.mjs';
 
 const localPandoc = join(homedir(), '.local', 'share', 'asad-site', 'pandoc');
 const formats = { docx: 'docx', dockx: 'docx', odt: 'odt', tex: 'latex', latex: 'latex' };
@@ -73,6 +74,13 @@ export async function importDocument(filename, bytes) {
   }
   if (!body.trim() || body.includes('\0')) return { error: 'This document has no readable text.' };
   const post = { title, date: z.iso.date().safeParse(date).success ? date : '', topics, body };
+  // List just the files used in the document. The browser reads those from
+  // figures/site and leaves every other file in the selected folder alone.
+  const names = figureNames(body);
+  if (names.length) {
+    post.figureNames = names;
+    post.figures = fields.figures;
+  }
   if (JSON.stringify(post).length > 500000) return { error: 'This post is too long. Try importing one section at a time.' };
   if (warnings) post.warning = 'Check the conversion for missing images or linked files.';
   return post;

@@ -2,6 +2,7 @@
 //   [^1] with "[^1]: text" further down  ->  a numbered footnote, placed right after its number
 //   :note[text]                          ->  a short note on the left, about that paragraph
 import { SKIP, visit } from 'unist-util-visit';
+import { formatFigures } from './post-figures.mjs';
 
 const el = (tag, props, children) => ({ type: 'noteElement', data: { hName: tag, hProperties: props }, children });
 const text = (value) => ({ type: 'text', value });
@@ -31,6 +32,7 @@ export default function remarkNotes() {
       return [SKIP, index + 1];
     });
     if (!isPost) return;
+    formatFigures(tree, file);
 
     // ---------- footnotes ----------
     const written = new Map();

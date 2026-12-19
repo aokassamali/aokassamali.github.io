@@ -5,6 +5,7 @@ import { extractFrontmatter, parseFrontmatter } from '@astrojs/markdown-remark';
 import { parseDocument } from 'yaml';
 import { z } from 'astro/zod';
 import { files, logCount, postFields, slug } from '../src/journal.mjs';
+import { postFigures } from '../src/post-figures.mjs';
 
 const writing = join('content', 'writing');
 const drafts = join(writing, 'drafts');
@@ -95,6 +96,10 @@ export function changeDraft(input, publish) {
     return { error: 'Check the title, date and topic names.' };
   }
   const { title, date, topics, project } = fields.data;
+  let figures, body;
+  try {
+    ({ figures, body } = postFigures(input.body, input.figures ?? previous?.figures));
+  } catch (error) { return { error: error.message }; }
   if (project && !files('content/projects').includes(project)) return { error: 'Choose an existing project.' };
   const base = slug(title).slice(0, 72).replace(/-$/, '') || 'post';
   let id = previous?.id ?? base;
@@ -103,8 +108,9 @@ export function changeDraft(input, publish) {
   }
   const lines = ['---', 'title: ' + JSON.stringify(title), 'date: ' + date, 'topics: ' + JSON.stringify(topics)];
   if (project) lines.push('project: ' + JSON.stringify(project));
+  if (figures) lines.push('figures: ' + JSON.stringify(figures));
   if (previous?.minutes) lines.push('minutes: ' + previous.minutes);
-  const source = [...lines, '---', '', input.body, ''].join('\n');
+  const source = [...lines, '---', '', body, ''].join('\n');
   const path = join(drafts, id + '.md');
   if (previous) {
     const temp = path + '.tmp';

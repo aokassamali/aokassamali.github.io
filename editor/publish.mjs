@@ -20,6 +20,12 @@ function allowed(path) {
 
 // Display a list row the way a reader will see it, including any destination URL.
 function displayPatch(path, patch) {
+  if (path.startsWith('content/writing/')) {
+    return patch.replace(/^([ +\-])figures: (.*)$/gm, (line, sign, value) => {
+      try { return sign + 'Figures · ' + Object.keys(JSON.parse(value)).join(', '); }
+      catch { return line; }
+    });
+  }
   if (path === 'content/home.yaml') {
     const labels = {
       projects: 'Projects heading', all_projects: 'Projects link', project_ids: 'Projects on Home',

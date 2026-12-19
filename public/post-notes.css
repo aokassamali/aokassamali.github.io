@@ -15,6 +15,56 @@
 }
 .prose :is(h1, h2, h3, h4, h5, h6) { scroll-margin-top: 34px; }
 
+/* Figures inherit the chapter palette, including when enlarged. */
+.page .prose > figure { margin-block: 32px; }
+.prose figcaption { margin-top: 12px; font-size: 18px; font-style: italic; line-height: 1.4; color: var(--note-text); }
+.prose figure table { border-collapse: collapse; font-size: 18px; line-height: 1.35; font-variant-numeric: tabular-nums; }
+.prose figure :is(td, th) { padding: 9px 12px; vertical-align: top; border-bottom: 1px solid var(--rule); overflow-wrap: normal; }
+.prose figure th { color: var(--head); border-color: var(--head); font-weight: 700; }
+.prose figure th:not([align]) { text-align: left; }
+.prose figure :is(td, th):first-child { padding-left: 0; }
+.prose figure :is(td, th):last-child { padding-right: 0; }
+.prose figure th code { color: var(--text); }
+.prose figure td[align="right"] { white-space: nowrap; }
+@media (max-width: 580px) {
+  .prose figure .wide thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .prose figure .wide :is(tbody, tr) { display: block; }
+  .prose figure .wide td { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 5px 0; white-space: normal; font-size: 17px; }
+  .prose figure .wide td:first-child { padding-top: 14px; border-color: var(--head); color: var(--head); font-weight: 700; }
+  .prose figure .wide td::before { content: attr(data-label); color: var(--meta); text-align: left; font-weight: 400; }
+}
+.drawing { position: relative; border-block: 1px solid var(--rule); padding: 12px 0; }
+.drawing button { position: absolute; inset: 0; width: 100%; padding: 0; background: transparent; color: var(--meta); border: none; cursor: zoom-in; }
+.drawing button::after { content: '⤢'; position: absolute; top: 0; right: 0; font: 18px/1.1 system-ui, sans-serif; }
+.drawing button:hover { color: var(--head); }
+.figure-view { box-sizing: border-box; width: min(96vw, 1120px); max-width: none; max-height: 94dvh; padding: 0; color: var(--text); background: var(--ground); border: 1px solid var(--meta); }
+.figure-view::backdrop { background: var(--ink); opacity: .86; }
+.figure-view button { display: block; margin-left: auto; width: 44px; height: 44px; color: var(--head); background: none; border: none; font-size: 26px; cursor: pointer; }
+.figure-view > div { overflow: auto; max-height: calc(94dvh - 52px); }
+.figure-view .gi { min-width: 740px; }
+html:has(.figure-view[open]) { overflow: hidden; }
+.gi { display: block; width: 100%; height: auto; font: 500 14px Alegreya, Georgia, serif; fill: var(--text); }
+.gi .gi-b { font-weight: 800; }
+.gi .gi-s { font-size: 13px; }
+.gi .gi-l { font-size: 16px; }
+.gi .gi-n { font-variant-numeric: tabular-nums; }
+.gi .gi-sec { fill: color-mix(in oklab, var(--text) 36%, var(--meta)); }
+.gi :is(.gi-grid, .gi-box, .gi-axis, .gi-secl) { stroke: var(--meta); fill: none; }
+.gi .gi-grid { stroke-opacity: .35; }
+.gi .gi-axis { stroke-opacity: .64; }
+.gi .gi-ring { stroke: var(--ground); stroke-width: 2px; }
+.gi .gi-g1 { fill: color-mix(in oklab, var(--ground) 64%, var(--meta)); }
+.gi :is(.gi-s1, .gi-o2) { fill: var(--head); }
+.gi :is(.gi-s2, .gi-o3) { fill: var(--text); }
+.gi :is(.gi-s3, .gi-o1, .gi-g2) { fill: var(--meta); }
+.gi .gi-s1l { stroke: var(--head); fill: none; }
+.gi .gi-s2l { stroke: var(--text); fill: none; }
+.gi .gi-s3l { stroke: var(--meta); fill: none; }
+.gi .gi-onfill { fill: var(--ink); }
+@media (prefers-reduced-motion: no-preference) {
+  .gi, .gi * { transition: fill .6s, stroke .6s; }
+}
+
 /* ---------- footnotes ---------- */
 .page .fn-ref { position: relative; padding-left: 2px; color: var(--head); font-size: .72em; font-weight: 700; line-height: 0; text-decoration: none; vertical-align: .48em; }
 .fn-ref { scroll-margin-top: 20px; }

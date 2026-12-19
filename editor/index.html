@@ -267,10 +267,13 @@
       <h2>Writing</h2>
       <small id="privacy">Drafts stay on this computer. Connect your browser to open saved drafts.</small>
       <input id="document-file" type="file" accept=".md,.markdown,.tex,.latex,.docx,.dockx,.odt,.txt" hidden>
+      <input id="document-folder" type="file" webkitdirectory hidden>
       <button id="drop-document" type="button">
-        Drop a document here or <span>choose a file</span>
+        Drop a document or post folder here or <span>choose a file</span>
         <small>Markdown (.md), Word (.docx), LaTeX (.tex), OpenDocument (.odt) or text (.txt)</small>
       </button>
+      <button id="choose-folder" type="button" class="text-button">Choose a post folder</button>
+      <small>Include post.md and its SVG charts in figures/site.</small>
       <small role="status" id="import-status"></small>
       <div class="fields">
         <label>Draft<select id="draft-picker"><option value="">New draft</option></select></label>
@@ -784,7 +787,7 @@
         if (!byId('project-form').hidden) await loadProjects();
         if (!byId('writing-form').hidden) {
           await loadDrafts();
-          if (file) return importFile(file);
+          if (file) return importFile(file.document, file.charts);
         }
         document.querySelector('main form:not([hidden]) :is(input, textarea, select):enabled:not([hidden])')?.focus();
       } catch (error) { byId('pair-message').textContent = error.message; }
@@ -1213,13 +1216,15 @@
     const previewDraft = byId('preview-draft');
     const publish = byId('publish');
     const documentFile = byId('document-file');
+    const documentFolder = byId('document-folder');
     const drop = byId('drop-document');
     const importStatus = byId('import-status');
-    let pendingFile;
+    let pendingFile, figures;
     let drafts, current, edited = false;
 
     function saving(active) {
       postProject.disabled = active;
+      byId('choose-folder').disabled = active;
       drop.disabled = picker.disabled = publish.disabled = byId('save-draft').disabled = active;
       for (const field of [postTitle, postDate, postBody, topics]) field.readOnly = active;
     }
@@ -1248,6 +1253,7 @@
 
     function openDraft(post) {
       current = post?.id ? post : null;
+      figures = post?.figures;
       picker.value = current?.id || '';
       importStatus.textContent = '';
       postTitle.value = post?.title || '';
@@ -1265,33 +1271,90 @@
       message.textContent = '';
     }
 
-    async function importFile(file) {
+    async function importFile(file, charts = new Map()) {
       if (!file || drop.disabled) return;
       if (file.size > 16 * 1024 * 1024) {
         importStatus.textContent = 'Choose a document under 16 MB.';
         return;
       }
       if (!connected) {
-        pendingFile = file;
+        pendingFile = { document: file, charts };
         return connect();
       }
       saving(true);
       importStatus.textContent = 'Reading ' + file.name + ' locally…';
       try {
         const post = await request('import', file);
+        if (post.figureNames) {
+          const sources = {};
+          let size = file.size;
+          for (const name of post.figureNames) {
+            const chart = charts.get(name);
+            size += chart?.size || 0;
+            if (size > 450000) throw new Error('Choose smaller figures. Keep the post and charts under 450 KB.');
+            const source = chart ? await chart.text() : post.figures?.[name];
+            if (!source) throw new Error('Missing ' + name + '. Drop the whole post folder so I can read figures/site.');
+            sources[name] = source;
+          }
+          post.figures = sources;
+        }
         if (edited && !confirm('Discard your unsaved changes and start a new draft from this file?')) {
           importStatus.textContent = '';
           return;
         }
         // Imports always start a new draft, even if a saved one was open.
         openDraft({ ...post, project: current ? undefined : postProject.value });
-        importStatus.textContent = 'Imported ' + file.name + '. ' + (post.warning ? post.warning + ' ' : '') +
+        importStatus.textContent = 'Imported ' + file.name + (post.figureNames ? ' with ' + post.figureNames.length + ' figures' : '') + '. ' + (post.warning ? post.warning + ' ' : '') +
           'Review the new draft, then save to preview it.';
       } catch (error) { importStatus.textContent = error.message; }
       finally { saving(false); }
     }
 
     drop.onclick = () => documentFile.click();
+    byId('choose-folder').onclick = () => documentFolder.click();
+    function importFolder(files) {
+      const document = files.get('post.md');
+      if (!document) {
+        importStatus.textContent = 'Choose the folder that contains post.md.';
+        return;
+      }
+      const charts = new Map();
+      for (const [path, file] of files) {
+        if (/^figures\/site\/[\w.-]+\.svg$/.test(path)) charts.set(file.name, file);
+      }
+      return importFile(document, charts);
+    }
+    documentFolder.onchange = () => {
+      const files = new Map(Array.from(documentFolder.files, file =>
+        [file.webkitRelativePath.split('/').slice(1).join('/'), file]));
+      documentFolder.value = '';
+      importFolder(files);
+    };
+
+    async function droppedFolder(folder) {
+      const files = new Map();
+      async function read(directory, prefix) {
+        const reader = directory.createReader();
+        while (true) {
+          const entries = await new Promise((resolve, reject) => reader.readEntries(resolve, reject));
+          if (!entries.length) break;
+          for (const entry of entries) {
+            const path = prefix + entry.name;
+            if (entry.isDirectory && (path === 'figures' || path === 'figures/site')) {
+              await read(entry, path + '/');
+            } else if (entry.isFile && (path === 'post.md' || /^figures\/site\/[\w.-]+\.svg$/.test(path))) {
+              files.set(path, await new Promise((resolve, reject) => entry.file(resolve, reject)));
+            }
+          }
+        }
+      }
+      try {
+        await read(folder, '');
+        return importFolder(files);
+      } catch {
+        importStatus.textContent = 'Could not read that folder. Try Choose a post folder.';
+      }
+    }
     documentFile.onchange = () => {
       importFile(documentFile.files[0]);
       documentFile.value = '';
@@ -1309,8 +1372,11 @@
       if (byId('writing-form').hidden || !event.dataTransfer.types.includes('Files')) return;
       event.preventDefault();
       drop.classList.remove('dragging');
+      if (drop.disabled) return;
+      const entry = event.dataTransfer.items[0]?.webkitGetAsEntry?.();
+      if (entry?.isDirectory) return droppedFolder(entry);
       if (event.dataTransfer.files.length !== 1) {
-        importStatus.textContent = 'Drop one document at a time.';
+        importStatus.textContent = 'Drop one document or a folder containing post.md.';
         return;
       }
       importFile(event.dataTransfer.files[0]);
@@ -1323,7 +1389,7 @@
       openDraft(drafts.find((post) => post.id === picker.value));
     };
     byId('writing-form').oninput = (event) => {
-      if (event.target === picker || event.target === documentFile) return;
+      if (event.target === picker || event.target === documentFile || event.target === documentFolder) return;
       edited = true;
       previewDraft.hidden = publish.hidden = true;
       message.textContent = '';
@@ -1339,7 +1405,7 @@
       try {
         const post = await request('draft', {
           id: current?.id, revision: current?.revision, title: postTitle.value,
-          date: postDate.value, body: postBody.value, project: postProject.value,
+          date: postDate.value, body: postBody.value, project: postProject.value, figures,
           topics: [...new Set(topics.value.split(',').map((s) => s.trim()).filter(Boolean))],
         });
         drafts = [post, ...(drafts || []).filter((item) => item.id !== post.id)];

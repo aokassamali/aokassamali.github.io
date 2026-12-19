@@ -15,6 +15,7 @@ export function logCount() {
 export const postFields = z.strictObject({
   title: z.string().trim().min(1),
   project: z.string().trim().min(1).optional(),
+  figures: z.record(z.string().regex(/^[\w.-]+\.svg$/), z.string().min(1)).optional(),
   date: z.iso.date(),
   topics: z.array(z.string().trim().refine((topic) => !!slug(topic), 'Give this topic a name.')).default([]),
   minutes: z.number().int().positive().optional(),
