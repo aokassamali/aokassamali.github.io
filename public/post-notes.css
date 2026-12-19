@@ -72,7 +72,23 @@ html:has(.figure-view[open]) { overflow: hidden; }
 .page .fn-ref:hover { color: var(--text); }
 .fn { display: none; position: relative; isolation: isolate; box-sizing: border-box; margin: 14px 0 16px; padding: 14px 30px 16px 40px; color: var(--text); font-size: 17px; font-style: normal; font-weight: 400; line-height: 1.42; overflow-wrap: anywhere; }
 .fn.open { display: block; }
-.fn::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--smoke); opacity: .42; -webkit-mask: var(--wash) 0 0 / 100% 100% no-repeat; mask: var(--wash) 0 0 / 100% 100% no-repeat; transition: opacity .3s; }
+.fn::before {
+  content: ""; position: absolute; z-index: -1; inset: 0 -10px 0 -2px;
+  background: var(--smoke); opacity: .42; transition: opacity .3s;
+  /* Keep the brush tips outside the text. Repeat the middle of the 760 × 300 wash. */
+  --brush: var(--wash) 40 195 40 24 fill / 16px 54px 16px 9px / 0 stretch round;
+  -webkit-mask-box-image: var(--brush);
+  mask-border: var(--brush);
+}
+@supports not ((-webkit-mask-box-image: none) or (mask-border: none)) {
+  /* Keep a continuous wash behind the text where sliced masks aren't available. */
+  .fn::before {
+    mask: var(--wash) center / 100% 100% no-repeat,
+      linear-gradient(to right, transparent 2%, currentColor 6%, currentColor calc(100% - 32px), transparent 99%),
+      linear-gradient(transparent 6px, currentColor 14px, currentColor calc(100% - 14px), transparent calc(100% - 6px));
+    mask-composite: add, intersect;
+  }
+}
 .fn-number { position: absolute; left: 17px; top: 14px; color: var(--note-text); font-weight: 800; }
 .fn-p { display: block; }
 .fn-end { display: inline-block; max-width: 100%; }
