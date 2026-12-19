@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { extractFrontmatter, parseFrontmatter } from '@astrojs/markdown-remark';
+import { parseDocument } from 'yaml';
 import { z } from 'astro/zod';
 import { files, logCount, postFields, slug } from '../src/journal.mjs';
 
@@ -24,8 +25,8 @@ export function addLog({ date, body }) {
   return { id, count: logCount() };
 }
 
-function readDraft(id) {
-  const source = readFileSync(join(drafts, id + '.md'), 'utf8');
+function readPost(id, folder = drafts) {
+  const source = readFileSync(join(folder, id + '.md'), 'utf8');
   const { frontmatter, content } = parseFrontmatter(source);
   const date = frontmatter.date instanceof Date ? frontmatter.date.toISOString().slice(0, 10) : frontmatter.date;
   return {
@@ -36,35 +37,72 @@ function readDraft(id) {
 }
 
 export function listDrafts() {
-  return files(drafts).map(readDraft).sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
+  return files(drafts).map(id => readPost(id)).sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
+}
+
+export function publicPosts() {
+  return files(writing).map(id => {
+    const { title, project, revision, slug } = readPost(id, writing);
+    return { id, title, project, revision, slug };
+  });
+}
+
+function projectError(project) {
+  if (!project) return;
+  if (!files('content/projects').includes(project)) return 'Choose an existing project.';
+  if (publicPosts().some(post => post.project === project)) return 'This project already links to a post. Unlink it in Projects first.';
+}
+
+// A post owns its project association. Changing a link never changes the post body.
+export function linkPost({ id, revision, project }) {
+  const post = publicPosts().find(item => item.id === id);
+  if (!post || post.revision !== revision) return { error: 'This post changed. Reload before linking it.' };
+  if (project !== null && (!project || post.project)) return { error: 'Choose an unlinked post.' };
+  const error = projectError(project);
+  if (error) return { error };
+  const file = join(writing, post.id + '.md');
+  const source = readFileSync(file, 'utf8');
+  const doc = parseDocument(extractFrontmatter(source));
+  if (project) doc.set('project', project);
+  else doc.delete('project');
+  const updated = '---\n' + doc.toString({ lineWidth: 0 }) + '---' + parseFrontmatter(source).content;
+  const temp = file + '.tmp';
+  writeFileSync(temp, updated, { flag: 'wx' });
+  renameSync(temp, file);
+  return publicPosts();
 }
 
 export function changeDraft(input, publish) {
   mkdirSync(drafts, { recursive: true });
   const ids = files(drafts);
-  const previous = ids.includes(input.id) ? readDraft(input.id) : null;
+  const previous = ids.includes(input.id) ? readPost(input.id) : null;
   if ((input.id || publish) && (!previous || previous.revision !== input.revision)) {
     return { error: 'This draft changed elsewhere. Copy your edits before reloading.' };
   }
   if (publish) {
     if (!previous.body.trim()) return { error: 'Write the post before adding it to the site.' };
+    const error = projectError(previous.project);
+    if (error) return { error };
     const target = join(writing, previous.id + '.md');
     if (existsSync(target)) return { error: 'A published post already uses that filename.' };
     renameSync(join(drafts, previous.id + '.md'), target);
     return { id: slug(previous.id) };
   }
 
-  const fields = postFields.safeParse({ title: input.title, date: input.date, topics: input.topics });
+  const fields = postFields.safeParse({ title: input.title, date: input.date, topics: input.topics,
+    project: input.project === undefined ? previous?.project : input.project || undefined });
   if (!fields.success || typeof input.body !== 'string') {
     return { error: 'Check the title, date and topic names.' };
   }
-  const { title, date, topics } = fields.data;
+  const { title, date, topics, project } = fields.data;
+  if (project && !files('content/projects').includes(project)) return { error: 'Choose an existing project.' };
   const base = slug(title).slice(0, 72).replace(/-$/, '') || 'post';
   let id = previous?.id ?? base;
   if (!previous) {
     for (let n = 2; ids.includes(id) || existsSync(join(writing, id + '.md')); n++) id = base + '-' + n;
   }
   const lines = ['---', 'title: ' + JSON.stringify(title), 'date: ' + date, 'topics: ' + JSON.stringify(topics)];
+  if (project) lines.push('project: ' + JSON.stringify(project));
   if (previous?.minutes) lines.push('minutes: ' + previous.minutes);
   const source = [...lines, '---', '', input.body, ''].join('\n');
   const path = join(drafts, id + '.md');
@@ -75,5 +113,5 @@ export function changeDraft(input, publish) {
   } else {
     writeFileSync(path, source, { flag: 'wx' });
   }
-  return readDraft(id);
+  return readPost(id);
 }

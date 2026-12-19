@@ -5,8 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Site editor</title>
   <script>
-    const chapter = localStorage.getItem('chapter');
-    if (/^[1-6]$/.test(chapter)) document.documentElement.dataset.ch = chapter;
+    try {
+      const chapter = localStorage.getItem('chapter');
+      if (/^[1-6]$/.test(chapter)) document.documentElement.dataset.ch = chapter;
+    } catch { /* The editor can also connect for just this tab. */ }
   </script>
   <link rel="stylesheet" href="/site.css">
   <style>
@@ -36,7 +38,8 @@
     .link-row { display: grid; grid-template-columns: auto 136px minmax(0, 1fr) minmax(0, .8fr); align-items: center; gap: 10px 14px; padding: 18px 0; border-bottom: 1px solid var(--rule); }
     .link-row .link-title { grid-column: 3 / -1; }
     .link-row .subjects { grid-column: 2 / 4; }
-    .link-row .subjects[hidden] + input { grid-column: 2 / -1; }
+    #organize { margin-top: 24px; }
+    #organize summary { cursor: pointer; color: var(--head); }
     .link-row a { grid-column: 2 / -1; font-size: 16px; overflow-wrap: anywhere; }
     .link-row input, .link-row select { font-size: 18px; }
     input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--head); }
@@ -72,7 +75,9 @@
     #draft-picker, #project-picker, input[type=date], input[type=month] { font-size: 18px; }
     fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
     header { flex-wrap: wrap; }
-    #review-site { margin-left: auto; }
+    #review-site, #connect { margin-left: auto; }
+    #connection-error:not([hidden]) { margin-top: 16px; color: var(--head); }
+    #retry { margin-left: 12px; text-decoration: underline; }
     .local-note { display: block; margin-top: 14px; }
     .page-edit { max-width: 850px; }
     .page-edit details { margin-top: 24px; padding: 12px 0; border-block: 1px solid var(--rule); }
@@ -103,6 +108,11 @@
     #release .actions { margin-top: 18px; }
     #release a { text-decoration: underline; }
     #log-date { max-width: 195px; }
+    #project-writing { margin-top: 22px; padding: 14px 0; border-block: 1px solid var(--rule); }
+    #project-writing h3 { font-size: 23px; color: var(--head); }
+    #project-writing .actions { margin-top: 10px; }
+    #existing-post { max-width: min(400px, 100%); }
+    #project-form details { margin-top: 18px; }
     .preview { margin: 25px 0 0; }
     .preview h3 { color: var(--head); font-size: 24px; padding-bottom: 8px; border-bottom: 1px solid var(--head); }
     .preview-row { display: flex; align-items: baseline; gap: 0 12px; flex-wrap: wrap; padding: 9px 0; border-bottom: 1px solid var(--rule); overflow-wrap: anywhere; }
@@ -125,7 +135,7 @@
       .lately-row .activity-title, .lately-tools { grid-column: 1 / -1; }
       .lately-row .activity-by { grid-column: 2; grid-row: 1; }
       .lately-tools { justify-content: space-between; }
-      #review-site { font-size: 18px; padding: 8px 12px; }
+      #review-site, #connect { font-size: 18px; padding: 8px 12px; }
       #release { padding: 18px; }
     }
   </style>
@@ -146,9 +156,14 @@
         <path d="M10 0h1v11h-1zM0 10h9v1H0zM8 6h1v5H8zM6 6h1v5H6zM4 6h1v5H4zM2 4h1v7H2zM0 4h3v1H0z"></path>
       </svg>
       <h1>Site editor</h1>
-      <button type="button" class="primary" id="review-site">Review &amp; publish</button>
+      <button type="button" class="primary" id="connect" hidden>Connect browser</button>
+      <button type="button" class="primary" id="review-site" hidden>Review &amp; publish</button>
     </header>
-    <small class="local-note">Save to preview on this computer. Review and confirm to publish on asadkassamali.com.</small>
+    <small class="local-note" id="connection-hint">Checking your connection…</small>
+    <div id="connection-error" role="alert" hidden>
+      <span id="connection-detail"></span>
+      <button type="button" id="retry">Retry</button>
+    </div>
     <nav id="lists" aria-label="Choose what to edit"></nav>
     <form class="compose page-edit" id="home-form" hidden>
       <div class="preview-head">
@@ -265,6 +280,8 @@
       <input id="post-title" required autocomplete="off">
       <label for="topics">Topics <small>Optional, separated by commas</small></label>
       <input id="topics" autocomplete="off">
+      <label for="post-project">Link from project <small>Optional. The link changes when this post goes public.</small></label>
+      <select id="post-project"><option value="">No project</option></select>
       <label for="post-body">Post <small>Paste text or Markdown. Use ## for a section and $…$ for math.</small></label>
       <textarea id="post-body" rows="11"></textarea>
       <div class="actions">
@@ -292,8 +309,20 @@
           <label>Status<select id="project-status"><option>In progress</option><option>Done</option><option>On GitHub</option></select></label>
           <label>Started <small>Optional</small><input type="month" id="project-started" placeholder="YYYY-MM"></label>
         </div>
-        <label for="project-body">Write-up <small>Leave blank to list the project without a separate page.</small></label>
-        <textarea id="project-body" rows="5"></textarea>
+        <section id="project-writing" hidden>
+          <h3>Writing</h3>
+          <small id="project-destination"></small>
+          <div class="actions">
+            <button type="button" id="write-project" class="text-button">Write a post</button>
+            <select id="existing-post" aria-label="Existing post in Writing" hidden></select>
+            <button type="button" id="link-post" class="text-button" hidden>Link post</button>
+          </div>
+        </section>
+        <details id="old-write-up" hidden>
+          <summary>Original write-up</summary>
+          <label for="project-body">Text at the old project URL <small>Still public. Write your new post in Writing.</small></label>
+          <textarea id="project-body" rows="5"></textarea>
+        </details>
         <label class="lookup"><input type="checkbox" id="project-showcase" checked> Show on site</label>
         <small>Hidden projects stay in the repository. Keep private details out of this form.</small>
       </fieldset>
@@ -313,7 +342,6 @@
         <input id="note" autocomplete="off">
         <div class="actions">
           <button class="primary" id="save" disabled>Save</button>
-          <button type="button" class="text-button" id="connect">Connect browser</button>
           <span id="connected" hidden>Connected locally</span>
         </div>
       </form>
@@ -336,6 +364,7 @@
         <a href="/library/" id="view-library" target="_blank" rel="noopener" hidden>View Library ↗</a>
       </div>
       <small>Paste one link or several, separated by spaces or new lines.</small>
+      <datalist id="library-categories"></datalist>
       <textarea id="links" rows="4" spellcheck="false" placeholder="https://…" required></textarea>
       <label class="lookup"><input type="checkbox" id="lookup" checked> Look up titles and paper subjects on the linked sites</label>
       <div class="actions" id="review-actions">
@@ -344,12 +373,21 @@
       <p class="status" id="links-summary" role="status"></p>
       <div id="selection" hidden>
         <small id="lookup-status" role="status"></small>
+        <small>Choose a category or enter Topic &gt; Subtopic. Anything after a semicolon is an extra search term.</small>
         <small>Uncheck links to skip them. A blank title uses the URL. Saved links will appear on the site when you publish.</small>
         <div class="actions">
           <button class="primary" id="save-links">Save links</button>
         </div>
         <div id="link-rows"></div>
       </div>
+      <details id="organize">
+        <summary>Organize saved links</summary>
+        <label for="saved-link">Saved link</label>
+        <select id="saved-link"></select>
+        <label for="saved-category">Category <small>Choose one or type Topic &gt; Subtopic. Extra search terms go after a semicolon.</small></label>
+        <input id="saved-category" list="library-categories" placeholder="Uncategorized">
+        <div class="actions"><button type="button" id="save-category" class="primary">Save category</button></div>
+      </details>
     </form>
     <template id="link-row">
       <div class="link-row">
@@ -361,7 +399,7 @@
           <option value="book">Book</option>
         </select>
         <input class="link-title" type="text" placeholder="Title (optional)">
-        <input class="subjects" type="text" placeholder="Paper subjects (separate with semicolons)" hidden>
+        <input class="subjects" type="text" list="library-categories" placeholder="Category (optional)">
         <input type="text" placeholder="Note (optional)">
         <a target="_blank" rel="noreferrer"></a>
       </div>
@@ -382,9 +420,10 @@
   <dialog aria-labelledby="pair-title">
     <form id="pair">
       <h2 id="pair-title">Connect this browser</h2>
-      <p>Enter the six-digit code shown in the terminal where you ran <strong>npm run dev</strong>. It expires in five minutes. This browser will stay connected.</p>
+      <p>To unlock editing, enter the six-digit code from the Ubuntu window where you ran <strong>asad-site</strong>. Keep that window open while editing.</p>
+      <p>The code expires in five minutes. This browser will remember you if it can save site data.</p>
       <label for="code">Code</label>
-      <input id="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required>
+      <input id="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" autofocus required>
       <p class="status" id="pair-message" role="status"></p>
       <div class="actions">
         <button class="primary">Connect</button>
@@ -402,21 +441,36 @@
     const message = byId('message');
     const dialog = byId('pair').closest('dialog');
     const names = { movies: 'movie', tv: 'TV show', games: 'game' };
-    let list, connected;
+    let list, connected, editorKey = '';
+    try { editorKey = localStorage.getItem('list-editor-key') || ''; } catch {}
+
+    function showConnectionError(text) {
+      byId('connection-detail').textContent = text;
+      byId('connection-error').hidden = false;
+    }
 
     async function request(action, data) {
-      const headers = { 'Content-Type': 'application/json', 'X-Editor-Key': localStorage.getItem('list-editor-key') || '' };
+      const headers = { 'Content-Type': 'application/json', 'X-Editor-Key': editorKey };
       if (data instanceof File) {
         headers['Content-Type'] = 'application/octet-stream';
         headers['X-Document-Name'] = encodeURIComponent(data.name);
       }
-      const response = await fetch('/edit/' + action, {
-        method: data ? 'POST' : 'GET',
-        headers,
-        body: data instanceof File ? data : JSON.stringify(data),
-      });
-      const result = await response.json();
+      let response, result;
+      try {
+        response = await fetch('/edit/' + action, {
+          method: data ? 'POST' : 'GET',
+          headers,
+          body: data instanceof File ? data : JSON.stringify(data),
+        });
+        result = await response.json();
+      } catch {
+        const text = 'The editor lost its connection. Run asad-site in Ubuntu, keep the terminal open and try again.';
+        showConnectionError(text);
+        throw new Error(text);
+      }
+      if (response.status === 403 && result.error?.startsWith('Connect this browser')) connection(false);
       if (!response.ok) throw new Error(result.error);
+      byId('connection-error').hidden = true;
       return result;
     }
 
@@ -424,6 +478,10 @@
       connected = active;
       byId('connected').hidden = !active;
       byId('connect').hidden = active;
+      byId('review-site').hidden = !active;
+      byId('connection-hint').textContent = active
+        ? 'Save to preview on this computer. Review and confirm to publish on asadkassamali.com.'
+        : 'Editing is locked. Choose Connect browser to get a code in your Ubuntu terminal.';
     }
 
     function row(item) {
@@ -487,7 +545,7 @@
       byId('workspace').hidden = active !== list.id;
       for (const [id, form] of Object.entries(panel)) byId(form).hidden = id !== active;
       const actions = byId(panel[active] || 'entry').querySelector('.actions');
-      actions.append(byId('connect'), byId('connected'));
+      actions.append(byId('connected'));
       for (const button of byId('lists').children) {
         button.setAttribute('aria-pressed', button.value === active);
       }
@@ -497,10 +555,46 @@
       if (active === 'projects') loadProjects();
     }
 
-    function updateCount(count) {
-      byId('library-count').textContent = count;
-      byId('view-library').hidden = !count;
+    const savedLink = byId('saved-link');
+    const savedCategory = byId('saved-category');
+    let library = [];
+
+    function subjectsFrom(value) {
+      const subjects = [...new Set(value.split(';').map(s => s.trim()).filter(Boolean))];
+      return subjects.length ? subjects : undefined;
     }
+
+    function showLibrary(items) {
+      library = items;
+      byId('library-count').textContent = items.length;
+      byId('organize').hidden = byId('view-library').hidden = !items.length;
+      const categories = new Set(items.map(link => link.subjects?.[0]).filter(Boolean));
+      byId('library-categories').replaceChildren(...[...categories].sort().map(name => new Option(name, name)));
+      const selected = savedLink.value;
+      savedLink.replaceChildren(...items.map(link => new Option(link.title, link.url)));
+      if (items.some(link => link.url === selected)) savedLink.value = selected;
+      savedLink.onchange();
+    }
+    savedLink.onchange = () => {
+      savedCategory.value = library[savedLink.selectedIndex]?.subjects?.join('; ') || '';
+      message.textContent = '';
+    };
+    savedCategory.onkeydown = event => {
+      if (event.key === 'Enter') event.preventDefault();
+    };
+    byId('save-category').onclick = async () => {
+      if (!connected) return connect();
+      const link = library[savedLink.selectedIndex];
+      byId('save-category').disabled = true;
+      try {
+        const result = await request('categorize', {
+          url: link.url, previous: link.subjects, subjects: subjectsFrom(savedCategory.value),
+        });
+        showLibrary(result.links);
+        message.textContent = 'Category saved locally. Review and publish to update the site.';
+      } catch (error) { message.textContent = error.message; }
+      finally { byId('save-category').disabled = false; }
+    };
 
     async function load() {
       const result = await request('lists');
@@ -533,7 +627,7 @@
         };
         byId('lists').append(button);
       }
-      updateCount(result.libraryCount);
+      showLibrary(result.links);
       byId('log-count').textContent = result.logCount;
       byId('view-log').hidden = !result.logCount;
       choose(lists.find((entry) => entry.id === list?.id) || lists[0], Math.max(0, group.selectedIndex));
@@ -620,11 +714,9 @@
           include.setAttribute('aria-label', 'Save ' + url);
           kind.setAttribute('aria-label', 'Type for ' + url);
           label.setAttribute('aria-label', 'Title for ' + url);
-          subjects.setAttribute('aria-label', 'Paper subjects for ' + url + ', separated by semicolons');
+          subjects.setAttribute('aria-label', 'Category and search terms for ' + url);
           extra.setAttribute('aria-label', 'Note for ' + url);
           kind.value = type;
-          kind.onchange = () => { subjects.hidden = kind.value !== 'paper'; };
-          kind.onchange();
           link.href = link.textContent = url;
           return row;
         }));
@@ -644,10 +736,9 @@
       const items = [...rows.querySelectorAll('input:checked')].map((checkbox) => {
         const [, kind, label, topics, extra, link] = checkbox.parentElement.children;
         const url = link.textContent;
-        const subjects = [...new Set(topics.value.split(';').map((s) => s.trim()).filter(Boolean))];
         return {
           url, type: kind.value, title: label.value.trim() || url, note: extra.value.trim() || undefined,
-          subjects: kind.value === 'paper' && subjects.length ? subjects : undefined,
+          subjects: subjectsFrom(topics.value),
         };
       });
       saveLinks.disabled = true;
@@ -655,7 +746,7 @@
         const result = await request('library', { items });
         links.value = '';
         resetReview();
-        updateCount(result.count);
+        showLibrary(result.links);
         summary.textContent = 'Saved ' + result.saved + ' to Library.' +
           (result.duplicates ? ' Skipped ' + result.duplicates + ' already saved.' : '');
         links.focus();
@@ -681,7 +772,8 @@
       event.preventDefault();
       try {
         const { key } = await request('connect', { code: byId('code').value });
-        localStorage.setItem('list-editor-key', key);
+        editorKey = key;
+        try { localStorage.setItem('list-editor-key', key); } catch {}
         connection(true);
         const file = pendingFile;
         dialog.close();
@@ -694,7 +786,7 @@
           await loadDrafts();
           if (file) return importFile(file);
         }
-        document.querySelector('form:not([hidden]) input:not([hidden]), form:not([hidden]) textarea')?.focus();
+        document.querySelector('main form:not([hidden]) :is(input, textarea, select):enabled:not([hidden])')?.focus();
       } catch (error) { byId('pair-message').textContent = error.message; }
     };
 
@@ -766,7 +858,7 @@
             if (action === 'edit') {
               if (projectEdited && project?.id !== id && !confirm('Discard unsaved changes and switch projects?')) return;
               try {
-                if (!projectEdited || project?.id !== id) showProjects(await request('projects', {}), id);
+                if (!projectEdited || project?.id !== id) await loadProjects(id);
                 byId('lists').querySelector('[value="projects"]').click();
                 projectTitle.focus();
               } catch (error) { message.textContent = error.message; }
@@ -831,7 +923,7 @@
       form.dataset.loading = 'true';
       form.querySelector('fieldset').disabled = true;
       try { fillPage(await request('page', { id })); }
-      catch (error) { message.textContent = error.message; }
+      catch (error) { showConnectionError(error.message); }
       finally { delete form.dataset.loading; }
     }
 
@@ -955,6 +1047,11 @@
     const projectTitle = byId('project-title');
     const projectLink = byId('project-link');
     const projectPreview = byId('view-project');
+    const postProject = byId('post-project');
+    const writeProject = byId('write-project');
+    const existingPost = byId('existing-post');
+    const linkPost = byId('link-post');
+    let publishedPosts = [];
     const months = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
     let projects, project, projectEdited = false;
 
@@ -969,11 +1066,61 @@
       byId('project-started').value = year ? year + '-' + String(months.indexOf(month) + 1).padStart(2, '0') : '';
       byId('project-body').value = item?.body || '';
       byId('project-showcase').checked = item?.showcase !== false;
-      projectPreview.hidden = !item?.body.trim() || item.showcase === false;
-      if (item) projectPreview.href = '/projects/' + encodeURIComponent(item.id) + '/';
+      byId('old-write-up').hidden = !item?.body.trim();
+      byId('old-write-up').open = false;
       projectEdited = false;
+      projectDestination();
       message.textContent = '';
     }
+
+    function projectDestination() {
+      byId('project-writing').hidden = !project;
+      projectPreview.hidden = true;
+      if (!project) return;
+      const post = publishedPosts.find(p => p.project === project.id);
+      const draft = drafts?.find(p => p.project === project.id);
+      const available = publishedPosts.filter(p => !p.project);
+      const href = post ? '/writing/' + post.slug + '/' : project.link;
+      projectPreview.hidden = !href || projectEdited || project.showcase === false;
+      projectPreview.href = href || '';
+      projectPreview.textContent = post ? 'View post ↗' : 'View GitHub ↗';
+      byId('project-destination').textContent = projectEdited ? 'Save your project changes first.' :
+        post ? 'The project title opens “' + post.title + '” in Writing.' :
+        (project.link ? 'The title opens GitHub' : 'The title stays plain text') + ' until you publish a linked post.';
+      writeProject.textContent = draft ? 'Continue draft' : 'Write a post';
+      writeProject.hidden = !!post;
+      existingPost.replaceChildren(new Option('Choose an existing post…', ''),
+        ...available.map(p => new Option(p.title, p.id)));
+      existingPost.hidden = !!post || !available.length;
+      linkPost.hidden = !post && !available.length;
+      linkPost.textContent = post ? 'Unlink post' : 'Link post';
+      linkPost.disabled = projectEdited || !post;
+      writeProject.disabled = existingPost.disabled = projectEdited;
+    }
+
+    existingPost.onchange = () => { linkPost.disabled = !existingPost.value; };
+    linkPost.onclick = async () => {
+      const previous = publishedPosts.find(p => p.project === project.id);
+      const post = previous || publishedPosts.find(p => p.id === existingPost.value);
+      if (!post || projectEdited) return;
+      linkPost.disabled = true;
+      try {
+        publishedPosts = await request('link-post', {
+          id: post.id, revision: post.revision, project: previous ? null : project.id,
+        });
+        projectDestination();
+        message.textContent = 'Link saved locally. Review and publish to update the site.';
+      } catch (error) { message.textContent = error.message; linkPost.disabled = false; }
+    };
+
+    writeProject.onclick = async () => {
+      if (!project || projectEdited) return;
+      if (edited && !confirm('Discard your unsaved Writing edits and open this project?')) return;
+      const draft = drafts.find(post => post.project === project.id);
+      byId('lists').querySelector('[value="writing"]').click();
+      openDraft(draft || { title: project.title, body: project.body || project.summary || '', topics: [], project: project.id });
+      postBody.focus();
+    };
 
     function showProjects(items, id) {
       projects = items;
@@ -986,10 +1133,15 @@
       openProject(items.find((item) => item.id === id));
     }
 
-    async function loadProjects() {
-      if (!connected || projects) return;
-      try { showProjects(await request('projects', {})); }
-      catch (error) { message.textContent = error.message; }
+    async function loadProjects(id) {
+      if (!connected || (projects && !id)) return;
+      try {
+        const items = await request('projects', {});
+        publishedPosts = await request('posts', {});
+        drafts ??= await request('drafts', {});
+        showProjects(items, id);
+      }
+      catch (error) { showConnectionError(error.message); }
     }
     projectPicker.onchange = () => {
       if (projectEdited && !confirm('Discard unsaved changes and switch projects?')) {
@@ -1004,9 +1156,9 @@
       if (repo) projectTitle.value = repo[1].replace(/\.git$/, '').replace(/[-_]+/g, ' ');
     };
     projectForm.oninput = (event) => {
-      if (event.target === projectPicker) return;
+      if (event.target === projectPicker || event.target === existingPost) return;
       projectEdited = true;
-      projectPreview.hidden = true;
+      if (!writeProject.disabled) projectDestination();
       message.textContent = '';
     };
     projectForm.onsubmit = async (event) => {
@@ -1067,6 +1219,7 @@
     let drafts, current, edited = false;
 
     function saving(active) {
+      postProject.disabled = active;
       drop.disabled = picker.disabled = publish.disabled = byId('save-draft').disabled = active;
       for (const field of [postTitle, postDate, postBody, topics]) field.readOnly = active;
     }
@@ -1081,6 +1234,13 @@
       if (!connected) return;
       byId('privacy').textContent = 'Drafts stay on this computer. Save your changes to preview them.';
       try {
+        if (!projects) await loadProjects();
+        if (!projects) return;
+        const selected = postProject.value;
+        postProject.replaceChildren(new Option('No project', ''), ...projects
+          .filter(item => item.showcase !== false)
+          .map(item => new Option(item.title, item.id)));
+        postProject.value = selected;
         if (!drafts) drafts = await request('drafts', {});
         draftOptions();
       } catch (error) { message.textContent = error.message; }
@@ -1091,6 +1251,10 @@
       picker.value = current?.id || '';
       importStatus.textContent = '';
       postTitle.value = post?.title || '';
+      if (post?.project && !Array.from(postProject.options).some(option => option.value === post.project)) {
+        postProject.add(new Option(post.project + ' (hidden or missing)', post.project));
+      }
+      postProject.value = post?.project || '';
       postDate.value = post?.date || today();
       topics.value = post?.topics.join(', ') || '';
       postBody.value = post?.body || '';
@@ -1120,7 +1284,7 @@
           return;
         }
         // Imports always start a new draft, even if a saved one was open.
-        openDraft(post);
+        openDraft({ ...post, project: current ? undefined : postProject.value });
         importStatus.textContent = 'Imported ' + file.name + '. ' + (post.warning ? post.warning + ' ' : '') +
           'Review the new draft, then save to preview it.';
       } catch (error) { importStatus.textContent = error.message; }
@@ -1175,12 +1339,13 @@
       try {
         const post = await request('draft', {
           id: current?.id, revision: current?.revision, title: postTitle.value,
-          date: postDate.value, body: postBody.value,
+          date: postDate.value, body: postBody.value, project: postProject.value,
           topics: [...new Set(topics.value.split(',').map((s) => s.trim()).filter(Boolean))],
         });
         drafts = [post, ...(drafts || []).filter((item) => item.id !== post.id)];
         openDraft(post);
         draftOptions();
+        projectDestination();
         message.textContent = 'Draft saved on this computer. It stays out of the public site and RSS.';
       } catch (error) { message.textContent = error.message; }
       finally { saving(false); }
@@ -1193,6 +1358,8 @@
         drafts = drafts.filter((post) => post.id !== current.id);
         openDraft(null);
         draftOptions();
+        publishedPosts = await request('posts', {});
+        projectDestination();
         message.textContent = 'Added to the next site build. ';
         const view = document.createElement('a');
         view.href = '/writing/' + encodeURIComponent(result.id) + '/';
@@ -1224,7 +1391,14 @@
         byId('save').disabled = false;
       }
     };
-    load().catch((error) => { message.textContent = error.message; });
+    async function startEditor() {
+      try {
+        await load();
+        if (!connected) await connect();
+      } catch (error) { showConnectionError(error.message); }
+    }
+    byId('retry').onclick = startEditor;
+    startEditor();
   </script>
 </body>
 </html>

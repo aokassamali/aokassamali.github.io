@@ -1,3 +1,36 @@
+// Keep the author's category order and restore open sections after a search.
+const librarySearch = document.querySelector('#library-search');
+if (librarySearch) {
+  librarySearch.hidden = false;
+  librarySearch.oninput = () => {
+    const query = librarySearch.value.trim().toLowerCase();
+    let total = 0;
+    for (const section of document.querySelectorAll('.library details')) {
+      let count = 0;
+      for (const group of section.querySelectorAll('.library-group')) {
+        let matches = 0;
+        for (const row of group.querySelectorAll('.row')) {
+          row.hidden = !(row.textContent + ' ' + row.dataset.search).toLowerCase().includes(query);
+          if (!row.hidden) matches++;
+        }
+        group.hidden = !matches;
+        count += matches;
+      }
+      section.querySelector('summary span').textContent = count;
+      section.hidden = !count;
+      if (query) {
+        section.dataset.open ??= String(section.open);
+        section.open = !!count;
+      } else if (section.dataset.open !== undefined) {
+        section.open = section.dataset.open === 'true';
+        delete section.dataset.open;
+      }
+      total += count;
+    }
+    document.querySelector('#library-empty').hidden = !!total;
+  };
+}
+
 // Chapter picker
 const root = document.documentElement;
 const picker = document.querySelector('.picker');

@@ -1,6 +1,6 @@
 ---
 import { getEntry, render, type CollectionEntry } from 'astro:content';
-import { excerpt, getPosts } from '../../entries';
+import { excerpt, getPosts, getProjects } from '../../entries';
 import Layout from '../../layouts/Layout.astro';
 import EntryRows from '../../components/EntryRows.astro';
 import { formatDate, slug } from '../../journal.mjs';
@@ -35,6 +35,7 @@ const settings = await getEntry('settings', 'site');
 if (!settings) throw new Error('Missing content/site.yaml');
 const { labels } = settings.data;
 const { post, posts, topics, topic } = Astro.props;
+const project = post?.data.project && (await getProjects()).find(item => item.id === post.data.project);
 const title = post?.data.title ?? (topic ? labels.writing + ' · ' + topic : labels.writing);
 const description = post ? excerpt(post.rendered?.html)
   : [title, ...(posts ?? []).slice(0, 3).map((item) => item.data.title)].join(' · ');
@@ -70,6 +71,7 @@ const minutes = post?.data.minutes ?? Math.ceil((post?.body?.trim().split(/\s+/)
         <div class="facts">
           <p><time datetime={post.data.date}>{formatDate(post.data.date)}</time></p>
           {!!post.body?.trim() && <p>{minutes} {labels.reading_time}</p>}
+          {project && project.data.link && <p><a href={project.data.link}>{labels.code_link}</a></p>}
           {post.data.topics.map((name) => <p><a href={'/writing/topic/' + slug(name) + '/'}>{name}</a></p>)}
           {sections.length >= 3 && (
             <nav class="sections" aria-label={labels.sections}>

@@ -6,7 +6,7 @@ import { isSeq, parseDocument } from 'yaml';
 import { entry, readLibrary, uniqueLinks, webLink } from '../src/library.mjs';
 import { metadata } from './metadata.mjs';
 import { logCount } from '../src/journal.mjs';
-import { addLog, changeDraft, listDrafts } from './journal.mjs';
+import { addLog, changeDraft, listDrafts, publicPosts, linkPost } from './journal.mjs';
 import { importDocument } from './import.mjs';
 import { listProjects, saveProject } from './projects.mjs';
 import { getPage, savePage } from './pages.mjs';
@@ -83,6 +83,23 @@ function reviewLinks(text) {
   return uniqueLinks(readLibrary().data.items, links);
 }
 
+function libraryLinks(data) {
+  return data.items.map(({ url, title, subjects }) => ({ url, title, subjects }));
+}
+
+function categorize({ url, previous, subjects }) {
+  const { file, source, data } = readLibrary();
+  const item = data.items.find(link => link.url === url);
+  if (!item || JSON.stringify(item.subjects) !== JSON.stringify(previous)) {
+    return { error: 'This link changed elsewhere. Reload before saving.' };
+  }
+  const parsed = entry.shape.subjects.safeParse(subjects);
+  if (!parsed.success) return { error: 'Check the category and subjects.' };
+  item.subjects = parsed.data;
+  const error = replaceFile(file, source, JSON.stringify(data, null, 2) + '\n');
+  return error ? { error } : { links: libraryLinks(data) };
+}
+
 function saveLinks(input) {
   const { file, source, data } = readLibrary();
   const parsed = entry.array().min(1).safeParse(input);
@@ -95,7 +112,7 @@ function saveLinks(input) {
     const error = replaceFile(file, source, JSON.stringify(data, null, 2) + '\n');
     if (error) return { error };
   }
-  return { saved: items.length, duplicates, count: data.items.length };
+  return { saved: items.length, duplicates, links: libraryLinks(data) };
 }
 
 export default async function editor(req, res, refreshContent) {
@@ -120,7 +137,7 @@ export default async function editor(req, res, refreshContent) {
     const connected = authorized(req.headers['x-editor-key']);
     if (req.method === 'GET' && req.url === '/lists') {
       const entries = lists.map((id) => ({ id, ...readList(id).data }));
-      return json(200, { connected, lists: entries, libraryCount: readLibrary().data.items.length, logCount: logCount() });
+      return json(200, { connected, lists: entries, links: libraryLinks(readLibrary().data), logCount: logCount() });
     }
     if (req.method !== 'POST' || origin !== 'http://' + host) {
       return json(403, { error: 'Open the editor in its own local tab.' });
@@ -191,6 +208,13 @@ export default async function editor(req, res, refreshContent) {
       return json(200, result);
     }
     if (req.url === '/projects') return json(200, listProjects());
+    if (req.url === '/posts') return json(200, publicPosts());
+    if (req.url === '/link-post') {
+      const result = linkPost(input);
+      if (result.error) return json(400, result);
+      await refreshContent();
+      return json(200, result);
+    }
     if (req.url === '/project') {
       const result = saveProject(input);
       if (result.error) return json(400, result);
@@ -210,8 +234,8 @@ export default async function editor(req, res, refreshContent) {
       if (!urls.success) return json(400, { error: 'Check the links before looking them up.' });
       return json(200, await metadata(urls.data));
     }
-    if (req.url === '/library') {
-      const result = saveLinks(input.items);
+    if (req.url === '/library' || req.url === '/categorize') {
+      const result = req.url === '/library' ? saveLinks(input.items) : categorize(input);
       return json(result.error ? 400 : 200, result);
     }
     if (req.url !== '/add') return json(404, { error: 'Unknown action.' });

@@ -2,11 +2,14 @@
 import { getEntry, type CollectionEntry } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import { readLibrary } from '../../library.mjs';
+import labels from '../../../content/library-views.json';
 
 type Library = CollectionEntry<'library'>['data'];
 interface Props {
   items: Library['items'];
   filters: [string, string][];
+  active: string;
+  timeline: boolean;
 }
 
 export function getStaticPaths() {
@@ -16,52 +19,70 @@ export function getStaticPaths() {
   const visible = Object.entries(filters).filter(([key]) =>
     key === 'all' || items.some((item) => item.type === key)
   );
-  return visible.map(([key]) => ({
-    params: { type: key === 'all' ? undefined : key },
+  return visible.flatMap(([key]) => [false, true].map(timeline => ({
+    params: { type: [key === 'all' ? '' : key, timeline ? 'timeline' : ''].filter(Boolean).join('/') || undefined },
     props: {
-      filters: visible,
+      filters: visible, active: key, timeline,
       items: key === 'all' ? items : items.filter((item) => item.type === key),
     },
-  }));
+  })));
 }
 
 const settings = await getEntry('settings', 'site');
 if (!settings) throw new Error('Missing content/site.yaml');
-const { items, filters } = Astro.props;
-const active = Astro.params.type ?? 'all';
-const days = Map.groupBy(items, (item) => item.date);
+const { items, filters, active, timeline } = Astro.props;
+const path = (key: string) => key === 'all' ? '/library/' : '/library/' + key + '/';
 const dateFormat = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
 const title = settings.data.labels.library;
-const pageTitle = active === 'all' ? title : `${title} · ${filters.find(([key]) => key === active)?.[1]}`;
+const pageTitle = [title, active !== 'all' && filters.find(([key]) => key === active)?.[1],
+  timeline ? labels.timeline : labels.categories].filter(Boolean).join(' · ');
 const description = [pageTitle, ...items.slice(0, 3).map((item) => item.title)].join(' · ');
+
+// File each link once. Extra subjects from metadata remain searchable.
+const links = items.map(item => {
+  const [category, ...rest] = item.subjects?.[0]?.split('>').map(part => part.trim()) ?? [];
+  return { ...item, group: timeline ? item.date : category || labels.other, topic: timeline ? '' : rest.join(' › ') };
+});
+if (timeline) links.sort((a, b) => b.date.localeCompare(a.date));
+const groups = Map.groupBy(links, link => link.group);
 ---
 
 <Layout site={settings.data} title={pageTitle} description={description}>
   <div class="title">
     <h1>{title}</h1>
     <nav class="filters" aria-label={title}>
-      {filters.map(([key, name]) => (
-        <a href={key === 'all' ? '/library/' : `/library/${key}/`} aria-current={active === key ? 'page' : undefined}>{name}</a>
-      ))}
+      <a href={path(active)} aria-current={!timeline ? 'page' : undefined}>{labels.categories}</a>
+      <a href={path(active) + 'timeline/'} aria-current={timeline ? 'page' : undefined}>{labels.timeline}</a>
+      <span class="library-types">
+        {filters.map(([key, name]) => (
+          <a href={path(key) + (timeline ? 'timeline/' : '')} aria-current={active === key ? 'page' : undefined}>{name}</a>
+        ))}
+      </span>
     </nav>
+    <input id="library-search" type="search" placeholder={labels.search} aria-label={labels.search} hidden />
+    <p class="meta" id="library-empty" role="status" hidden>{labels.empty}</p>
   </div>
-  {[...days].map(([date, entries]) => (
-    <section class="list library">
-      <div class="list-head"><h2><time datetime={date}>{dateFormat.format(new Date(date))}</time></h2></div>
-      {entries.map((item) => (
-        <div class="row">
-          <span class="label">{item.type}</span>
-          <div class="what">
+  <div class="library">
+    {[...groups].map(([name, entries], index) => (
+      <details open={timeline || index === 0}>
+        <summary>
+          <h2>{timeline ? <time datetime={name}>{dateFormat.format(new Date(name))}</time> : name}</h2>
+          <span class="meta">{entries.length}</span>
+        </summary>
+        {[...Map.groupBy(entries, entry => entry.topic)].map(([topic, group]) => (
+          <div class="library-group">
+            {topic && <h3 class="meta">{topic}</h3>}
             <div>
-              <a href={item.url}>{item.title}</a>
-              {(item.by || !!item.subjects?.length) && (
-                <div class="subjects meta">{[item.by, ...(item.subjects ?? [])].filter(Boolean).join(' · ')}</div>
-              )}
+              {group.map(item => (
+                <div class="row" data-search={[item.by, ...(item.subjects ?? [])].join(' ')}>
+                  <a href={item.url}>{item.title}</a>
+                  {item.note && <span class="side">{item.note}</span>}
+                </div>
+              ))}
             </div>
-            {item.note && <span class="side">{item.note}</span>}
           </div>
-        </div>
-      ))}
-    </section>
-  ))}
+        ))}
+      </details>
+    ))}
+  </div>
 </Layout>

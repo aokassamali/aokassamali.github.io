@@ -1,6 +1,7 @@
 ---
 import { render, type CollectionEntry } from 'astro:content';
 import { formatDate } from '../journal.mjs';
+import { getPosts } from '../entries';
 
 type Entry = CollectionEntry<'log'> | CollectionEntry<'writing'> | CollectionEntry<'projects'>;
 interface Props {
@@ -8,6 +9,8 @@ interface Props {
   labels: CollectionEntry<'settings'>['data']['labels'];
 }
 const { entries, labels } = Astro.props;
+// Draft previews stay separate from public project links, even on localhost.
+const posts = entries.some(entry => entry.collection === 'projects') ? await getPosts(false) : [];
 ---
 
 {entries.map(async (entry) => {
@@ -31,8 +34,9 @@ const { entries, labels } = Astro.props;
       </div>
     );
   }
-  const { id, data, body } = entry;
-  const href = body?.trim() ? '/projects/' + id + '/' : data.link;
+  const { id, data } = entry;
+  const post = posts.find(item => item.data.project === id);
+  const href = post ? '/writing/' + post.id + '/' : data.link;
   return (
     <div class="row">
       <div class="what">
