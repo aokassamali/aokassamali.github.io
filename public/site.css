@@ -163,6 +163,10 @@ body { margin: 0; }
 .katex math[display="block"] { margin: 0; }
 /* Keep Greek letters visible on systems without a mathematical italic font. */
 .katex mi:not([mathvariant]) { text-transform: none; font-style: italic; }
+/* Native MathML doesn't consistently paint boxes or align equation columns. */
+.katex menclose[notation="box"] { display: inline math; border: 1px solid currentColor; padding: .12em .28em; }
+.katex mtable[columnalign="right left"] mtd { text-align: left; padding-inline: .12em; }
+.katex mtable[columnalign="right left"] mtd:first-child { text-align: right; }
 .prose :is(img, video) { max-width: 100%; height: auto; }
 .prose table { display: block; overflow-x: auto; }
 .prose figure { margin: 0; }
