@@ -1,6 +1,8 @@
 ---
 import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
 import { getLog, getPosts, getProjects } from '../entries';
+import { chapterPicker } from '../chapter-picker.mjs';
+import { namePath } from '../logo';
 
 interface Props {
   site: CollectionEntry<'settings'>['data'];
@@ -30,15 +32,6 @@ const tabs = site.tabs.filter((tab) => {
   if (tab === 'projects') return projects.length > 0;
   return tab === 'about' || lists.some((list) => list.id === tab);
 });
-const chapterIcons = [
-  'M1 5h9v1H1z',
-  'M2 3h7v1H2zM1 8h9v1H1z',
-  'M1 2h9v1H1zM2 5h7v1H2zM1 8h9v1H1z',
-  'M1 2h9v8H1zM2 3v6h7V6H6V3H5v3H4V3z',
-  'M1 1h9v1H1zM4 2h1v7H4zM2 5h7v4H8V6H2zM0 9h11v1H0z',
-  'M5 0h1v2H5zM0 4h11v1H0zM3 6h1v2H3zM1 8h2v2H1zM7 6h1v2H7zM8 8h2v2H8z',
-];
-const first = site.first_chapter - 1;
 ---
 
 <!doctype html>
@@ -47,6 +40,7 @@ const first = site.first_chapter - 1;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
+    <link rel="icon" type="image/png" sizes="64x64" href="/favicon/rounded-3.png" />
     <meta name="description" content={preview} />
     {indexable ? <link rel="canonical" href={canonical} /> : <meta name="robots" content="noindex" />}
     <meta property="og:type" content={isPost ? 'article' : 'website'} />
@@ -102,7 +96,7 @@ const first = site.first_chapter - 1;
         <header class="top">
           <a class="name" href="/" aria-label={site.name + ', ' + labels.home}>
             <svg class="tile" width="54" height="54" viewBox="-2 -2 15 15" role="img" aria-label={`${site.name} in Arabic`}>
-              <path d="M10 0h1v11h-1zM0 10h9v1H0zM8 6h1v5H8zM6 6h1v5H6zM4 6h1v5H4zM2 4h1v7H2zM0 4h3v1H0z"></path>
+              <path d={namePath}></path>
             </svg>
             <span>{site.name}</span>
           </a>
@@ -120,26 +114,7 @@ const first = site.first_chapter - 1;
           <a href="/rss.xml">{labels.rss}</a>
         </footer>
       </div>
-      <div class="picker">
-        <div>
-          <button class="pick" type="button" aria-expanded="false" aria-controls="chapters">
-            <svg class="tile" width="32" height="32" viewBox="-2 -2 15 15" aria-hidden="true">
-              <path d={chapterIcons[first]}></path>
-            </svg>
-            <span>{labels.chapters[first]}</span>
-          </button>
-          <div class="menu" id="chapters" role="group" aria-label={labels.choose_chapter} hidden>
-            {labels.chapters.map((name, index) => (
-              <button type="button" data-pick={index + 1} aria-pressed={index === first}>
-                <svg class="tile" data-ch={index + 1} width="32" height="32" viewBox="-2 -2 15 15" aria-hidden="true">
-                  <path d={chapterIcons[index]}></path>
-                </svg>
-                <span>{name}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
+      <Fragment set:html={chapterPicker(site)} />
     </div>
   </body>
 </html>

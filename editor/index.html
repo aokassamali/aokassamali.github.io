@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Site editor</title>
+  <link rel="icon" type="image/png" sizes="64x64" href="/favicon/rounded-3.png">
   <script>
     try {
       const chapter = localStorage.getItem('chapter');
@@ -16,7 +17,7 @@
     .page { color-scheme: dark; }
     .columns[hidden] { display: none; }
     .page .scene { width: min(630px, 60vw); }
-    main { position: relative; width: min(960px, 100%); margin: 0 auto; padding: 54px 0; }
+    main { position: relative; flex: 1; width: min(960px, 100%); margin: 0 auto; padding: 54px 0 76px; }
     header, nav, .actions, .preview-head { display: flex; align-items: center; gap: 18px; }
     h1 { font-size: 44px; line-height: 1.15; }
     h2 { font-size: 28px; line-height: 1.25; }
@@ -137,6 +138,15 @@
       .lately-tools { justify-content: space-between; }
       #review-site, #connect { font-size: 18px; padding: 8px 12px; }
       #release { padding: 18px; }
+    }
+    @media (max-width: 460px) {
+      header { gap: 10px; }
+      header .tile { width: 38px; height: 38px; }
+      header h1 { font-size: 27px; }
+      #review-site, #connect { font-size: 16px; padding: 8px 10px; }
+    }
+    @media (max-width: 355px) {
+      #review-site, #connect { margin-left: 0; }
     }
   </style>
 </head>
@@ -409,6 +419,7 @@
     </template>
     <p class="status" id="message" role="status"></p>
   </main>
+  <!-- chapter picker -->
   <dialog id="release" aria-labelledby="release-title">
     <h2 id="release-title">Review saved changes</h2>
     <p id="release-status" role="status"></p>
@@ -1466,5 +1477,6 @@
     byId('retry').onclick = startEditor;
     startEditor();
   </script>
+  <script type="module">/* site.js */</script>
 </body>
 </html>

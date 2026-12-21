@@ -4,6 +4,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { isSeq, parseDocument } from 'yaml';
 import { entry, readLibrary, uniqueLinks, webLink } from '../src/library.mjs';
+import { chapterPicker } from '../src/chapter-picker.mjs';
 import { metadata } from './metadata.mjs';
 import { logCount } from '../src/journal.mjs';
 import { addLog, changeDraft, listDrafts, publicPosts, linkPost } from './journal.mjs';
@@ -130,7 +131,11 @@ export default async function editor(req, res, refreshContent) {
 
   try {
     if (req.method === 'GET' && req.url === '/') {
-      const page = readFileSync('editor/index.html');
+      const site = parseDocument(readFileSync('content/site.yaml', 'utf8')).toJS();
+      // Keep the editor's inline-only script policy while sharing the site's picker.
+      const page = readFileSync('editor/index.html', 'utf8')
+        .replace('/* site.js */', () => readFileSync('public/site.js', 'utf8'))
+        .replace('<!-- chapter picker -->', () => chapterPicker(site));
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       return res.end(page);
     }
