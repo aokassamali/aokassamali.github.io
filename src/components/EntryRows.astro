@@ -7,8 +7,9 @@ type Entry = CollectionEntry<'log'> | CollectionEntry<'writing'> | CollectionEnt
 interface Props {
   entries: Entry[];
   labels: CollectionEntry<'settings'>['data']['labels'];
+  showProjectSummaries?: boolean;
 }
-const { entries, labels } = Astro.props;
+const { entries, labels, showProjectSummaries = true } = Astro.props;
 // Draft previews stay separate from public project links, even on localhost.
 const posts = entries.some(entry => entry.collection === 'projects') ? await getPosts(false) : [];
 ---
@@ -41,7 +42,7 @@ const posts = entries.some(entry => entry.collection === 'projects') ? await get
     <div class="row">
       <div class="what">
         {href ? <a href={href}>{data.title}</a> : <span>{data.title}</span>}
-        {data.summary && <span class="side">{data.summary}</span>}
+        {showProjectSummaries && data.summary && <span class="side">{data.summary}</span>}
       </div>
     </div>
   );

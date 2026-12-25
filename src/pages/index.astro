@@ -35,7 +35,7 @@ const items = lately?.data.items ?? [];
   {featured.length > 0 && (
     <section class="list projects" id="projects">
       <div class="list-head"><h2>{sections.projects}</h2><a href="/projects/">{sections.all_projects}</a></div>
-      <EntryRows entries={featured} labels={labels} />
+      <EntryRows entries={featured} labels={labels} showProjectSummaries={false} />
     </section>
   )}
   {items.length > 0 && (

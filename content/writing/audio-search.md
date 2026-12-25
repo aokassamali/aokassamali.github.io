@@ -1,5 +1,5 @@
 ---
-title: "can a neural network understand intention in audio?"
+title: "Can a neural network understand intention in audio?"
 date: 2026-12-24
 topics: []
 project: "audio-search"
