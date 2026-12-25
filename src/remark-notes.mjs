@@ -15,7 +15,16 @@ export default function remarkNotes() {
     // Restore literal text for other directives, including "Black Myth:Wukong".
     visit(tree, ['textDirective', 'leafDirective', 'containerDirective'], (node, index, parent) => {
       const raw = source.slice(node.position.start.offset, node.position.end.offset);
-      if (isPost && node.type === 'textDirective' && raw.startsWith(':note[')) {
+      if (isPost && node.type === 'leafDirective' && node.name === 'audio') {
+        // Only local MP3s. Keep raw HTML disabled for imported posts.
+        const src = node.attributes?.src;
+        const label = node.children[0]?.value;
+        if (!/^\/writing\/(?:[\w-]+\/)+[\w-]+\.mp3$/.test(src) ||
+            node.children.length !== 1 || node.children[0].type !== 'text' || !label?.trim()) {
+          file.fail('Use ::audio[Description]{src="/writing/post/assets/clip.mp3"}', node);
+        }
+        parent.children[index] = el('audio', { controls: true, preload: 'none', ariaLabel: label, src }, []);
+      } else if (isPost && node.type === 'textDirective' && raw.startsWith(':note[')) {
         parent.children.splice(index, 1);
         parent.children.unshift(el('span', { className: ['margin-note'], role: 'note' }, node.children));
       } else {

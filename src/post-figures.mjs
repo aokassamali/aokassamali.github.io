@@ -6,7 +6,8 @@ import { visit } from 'unist-util-visit';
 const elements = new Set('svg g title desc defs marker path rect text circle line'.split(' '));
 const attributes = new Set((
   'viewBox width height x y x1 y1 x2 y2 cx cy r rx ry d textAnchor strokeWidth ' +
-  'strokeDashArray strokeOpacity strokeLineCap refX refY markerWidth markerHeight orient'
+  'strokeDashArray strokeOpacity strokeLineCap refX refY markerWidth markerHeight orient ' +
+  'fillOpacity fontSize fontWeight'
 ).split(' '));
 
 function drawing(source, prefix, alt) {

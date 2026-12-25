@@ -4,7 +4,9 @@ const page = document.getElementById('top');
 // On phones, repeat wide table headers beside the corresponding values.
 for (const table of post.querySelectorAll('figure table')) {
   const headers = table.tHead?.rows[0]?.cells;
-  if (!headers || headers.length < 4) continue;
+  if (!headers || headers.length < 3) continue;
+  // Three short numeric columns fit, but sentences need the full line.
+  if (headers.length === 3 && table.tHead.querySelector('[align="right"]')) continue;
   for (const row of table.tBodies[0].rows) {
     for (const cell of row.cells) cell.dataset.label = headers[cell.cellIndex].textContent;
   }
