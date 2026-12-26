@@ -1,7 +1,7 @@
 ---
 title: "Slay the Spire 2 agent"
 status: "In progress"
-summary: "Goal: win 90% of runs at Ascension 10"
+summary: "Training an agent to play STS2"
 order: 1
 started: "Dec 2026"
 link: "https://github.com/aokassamali/sts2-rl" # add https://github.com/aokassamali/sts2-rl once that repo is public

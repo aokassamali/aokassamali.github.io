@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en" data-ch="1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two jobs with the same fit rating</title>
+<script>
+  try {
+    const chapter = localStorage.getItem('chapter');
+    if (/^[1-6]$/.test(chapter)) document.documentElement.dataset.ch = chapter;
+  } catch {}
+</script>
+<link rel="stylesheet" href="/site.css">
+<style>
+  * { box-sizing: border-box; }
+  body { background: var(--ground); color: var(--text); font: 18px/1.4 Alegreya, Georgia, serif; font-variant-numeric: lining-nums tabular-nums; }
+  main { max-width: 900px; margin: auto; padding: 26px clamp(12px, 3vw, 36px); border-block: 1px solid var(--rule); }
+  header { display: flex; align-items: center; justify-content: space-between; color: var(--head); font: clamp(11px, 1.8vw, 15px) monospace; text-transform: uppercase; }
+  header span:first-child::before { display: inline-block; content: ""; width: .68em; height: .68em; border-radius: 2px; background: currentColor; margin-right: .7em; }
+  header span + span { color: var(--meta); }
+  h1 { font-size: clamp(26px, 4.5vw, 40px); line-height: 1.15; margin: .7em 0 .32em; }
+  p { margin: 0; font-size: clamp(16px, 2.7vw, 20px); }
+  .ctrl { display: flex; align-items: center; gap: 12px; justify-content: space-between; margin: 20px 0; border-block: 1px solid var(--rule); padding: 14px 0; flex-wrap: wrap; }
+  fieldset { display: flex; gap: 5px; border: 0; padding: 0; margin: 0; }
+  button { font: inherit; font-weight: 700; border: 1px solid var(--meta); height: 44px; min-width: 46px; border-radius: 4px; background: transparent; color: var(--text); cursor: pointer; }
+  button:hover { background: var(--rule); }
+  button[aria-pressed=true] { background: var(--head); color: var(--ground); border-color: var(--head); }
+  button:focus-visible { outline: 2px solid var(--head); outline-offset: 2px; }
+  #totals { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 24px; }
+  .job { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .job strong { font-size: clamp(28px, 5vw, 44px); line-height: 1; }
+  .job::before { content: ""; width: 13px; height: 13px; background: currentColor; border-radius: 2px; }
+  .job:last-child::before { border-radius: 50%; }
+  .a { color: var(--text); }
+  .b { color: var(--head); }
+  .plot { display: grid; grid-template-columns: repeat(5, 1fr); position: relative; height: clamp(175px, 30vw, 250px); margin: 0 0 42px 45px; }
+  .axis { height: 1px; background: var(--rule); position: absolute; left: 0; right: 0; }
+  .axis span { position: absolute; right: calc(100% + 7px); top: 0; transform: translateY(-50%); color: var(--meta); font: clamp(11px, 1.9vw, 15px) monospace; }
+  .group { display: flex; align-items: flex-end; position: relative; justify-content: center; gap: 6%; border-left: 2px solid transparent; }
+  .group.inc { background: color-mix(in srgb, var(--head) 6%, transparent); }
+  .group.first { border-left: 2px dashed var(--head); }
+  .bar { position: relative; width: 27%; max-width: 48px; border-radius: 4px 4px 0 0; background: currentColor; }
+  .bar.b { border-radius: 18px 18px 0 0; }
+  .group:not(.inc) .bar { background: repeating-linear-gradient(135deg, transparent 0 4px, currentColor 4px 5px); opacity: .72; }
+  .bar span { position: absolute; bottom: calc(100% + 5px); left: 50%; transform: translateX(-50%); font-size: clamp(12px, 2.6vw, 19px); font-weight: 700; }
+  .xlabel { position: absolute; top: calc(100% + 6px); left: 0; width: 100%; text-align: center; color: var(--meta); }
+  .first .xlabel { color: var(--head); font-weight: bold; }
+  .key { text-align: center; font-size: clamp(14px, 2.4vw, 18px); color: var(--meta); }
+  footer { border-top: 1px solid var(--rule); margin-top: 18px; padding-top: 12px; }
+  footer p { font-size: clamp(15px, 2.5vw, 18px); }
+  .readout { font-weight: 700; margin-bottom: 4px; }
+  .sr { position: absolute; clip-path: inset(50%); height: 1px; width: 1px; overflow: hidden; }
+  @media (max-width: 540px) {
+    main { padding-block: 17px; }
+    .ctrl { gap: 8px; margin-block: 15px; padding-block: 11px; }
+    fieldset { width: 100%; }
+    button { flex: 1; min-width: 0; }
+    .job { gap: 6px; }
+    .job::before { width: 10px; height: 10px; }
+    .plot { margin-left: 30px; margin-bottom: 36px; }
+    .bar { width: 36%; }
+    .group { gap: 12%; }
+    .axis span { right: calc(100% + 5px); }
+    #totals { margin-bottom: 15px; }
+  }
+  @media (max-width: 350px) {
+    .job strong { width: 100%; }
+    .bar span { font-size: 10px; }
+    header span:last-child { display: none; }
+  }
+</style>
+</head>
+<body><main>
+<header><span>Job search agent &nbsp;/&nbsp; Résumé fit</span><span>Illustration</span></header>
+<h1>Both jobs scored a 7.</h1>
+<p>Seven is the most likely rating for each job. Pick a cutoff to see how much probability falls at or above it.</p>
+<div class="ctrl"><strong id="question">Minimum fit rating</strong><fieldset aria-labelledby="question">
+<button aria-pressed="false">5</button><button aria-pressed="false">6</button><button aria-pressed="true">7</button><button aria-pressed="false">8</button><button aria-pressed="false">9</button>
+</fieldset></div>
+<div id="totals" aria-hidden="true"><div class="job a"><b>Job A</b><strong id="asum">60%</strong></div><div class="job b"><b>Job B</b><strong id="bsum">95%</strong></div></div>
+<div class="plot" aria-hidden="true"><div class="axis" style="bottom:0%"><span>0%</span></div><div class="axis" style="bottom:20%"><span>10%</span></div><div class="axis" style="bottom:40%"><span>20%</span></div><div class="axis" style="bottom:60%"><span>30%</span></div><div class="axis" style="bottom:80%"><span>40%</span></div><div class="group" data-rating="5"><div class="xlabel">5</div><div class="bar a" data-p="5" style="height:10%"><span>5%</span></div><div class="bar b" data-p="0" style="height:0%"><span>0%</span></div></div><div class="group" data-rating="6"><div class="xlabel">6</div><div class="bar a" data-p="35" style="height:70%"><span>35%</span></div><div class="bar b" data-p="5" style="height:10%"><span>5%</span></div></div><div class="group inc first" data-rating="7"><div class="xlabel">7</div><div class="bar a" data-p="40" style="height:80%"><span>40%</span></div><div class="bar b" data-p="40" style="height:80%"><span>40%</span></div></div><div class="group inc" data-rating="8"><div class="xlabel">8</div><div class="bar a" data-p="15" style="height:30%"><span>15%</span></div><div class="bar b" data-p="35" style="height:70%"><span>35%</span></div></div><div class="group inc" data-rating="9"><div class="xlabel">9</div><div class="bar a" data-p="5" style="height:10%"><span>5%</span></div><div class="bar b" data-p="20" style="height:40%"><span>20%</span></div></div></div>
+<div class="key">Résumé-fit rating &nbsp;·&nbsp; Solid bars count toward the total</div>
+<footer><p class="readout" role="status" aria-live="polite" id="summary">At 7 or higher, Job A has 60% and Job B has 95%.</p>
+<p>Illustrative distributions. All other ratings have zero probability.</p></footer>
+<table class="sr"><caption>Probability by fit rating</caption><tr><th>Rating</th><th>Job A</th><th>Job B</th></tr><tr><th>5</th><td>5%</td><td>0%</td></tr><tr><th>6</th><td>35%</td><td>5%</td></tr><tr><th>7</th><td>40%</td><td>40%</td></tr><tr><th>8</th><td>15%</td><td>35%</td></tr><tr><th>9</th><td>5%</td><td>20%</td></tr></table>
+<noscript>Interactivity requires JavaScript. The example shows a minimum of seven.</noscript>
+</main>
+<script>
+const groups=Array.from(document.querySelectorAll('.group'));
+const buttons=Array.from(document.querySelectorAll('button'));
+function setCut(cut){
+ const sums=[0,0];
+ buttons.forEach(btn=>btn.setAttribute('aria-pressed',Number(btn.textContent)===cut));
+ groups.forEach(g=>{
+  const v=Number(g.dataset.rating);
+  g.classList.toggle('inc',v>=cut);
+  g.classList.toggle('first',v===cut);
+  if(v>=cut)g.querySelectorAll('.bar').forEach((b,i)=>sums[i]+=Number(b.dataset.p));
+ });
+ document.querySelector('#asum').textContent=sums[0]+'%';
+ document.querySelector('#bsum').textContent=sums[1]+'%';
+ document.querySelector('#summary').textContent='At '+cut+' or higher, Job A has '+sums[0]+'% and Job B has '+sums[1]+'%.';
+}
+buttons.forEach(b=>b.addEventListener('click',()=>setCut(Number(b.textContent))));
+</script></body></html>

@@ -1,6 +1,30 @@
 const post = document.querySelector('article');
 const page = document.getElementById('top');
 
+// Replace a linked chart preview only when it has a matching local HTML file.
+// The image and link still work in feed readers and without JavaScript.
+for (const image of post.querySelectorAll('a[href$=".html"] > img')) {
+  const link = image.parentElement;
+  const path = link.getAttribute('href');
+  if (!/^\/writing\/[\w-]+\/assets\/[\w-]+\.html$/.test(path) ||
+      image.getAttribute('src') !== path.replace(/\.html$/, '.png')) continue;
+  const frame = document.createElement('iframe');
+  frame.title = image.alt;
+  frame.loading = 'lazy';
+  frame.height = '600';
+  frame.onload = () => {
+    const chart = frame.contentDocument?.querySelector('main');
+    if (!chart) return frame.replaceWith(link);
+    const root = document.documentElement;
+    const sync = () => { frame.contentDocument.documentElement.dataset.ch = root.dataset.ch; };
+    sync();
+    new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ['data-ch'] });
+    new ResizeObserver(() => { frame.height = String(chart.offsetHeight); }).observe(chart);
+  };
+  frame.src = path;
+  link.replaceWith(frame);
+}
+
 // On phones, repeat wide table headers beside the corresponding values.
 for (const table of post.querySelectorAll('figure table')) {
   const headers = table.tHead?.rows[0]?.cells;

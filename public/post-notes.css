@@ -15,6 +15,7 @@
 }
 .prose :is(h1, h2, h3, h4, h5, h6) { scroll-margin-top: 34px; }
 .prose audio { display: block; width: 100%; }
+.prose iframe { display: block; width: 100%; border: 0; }
 
 /* Figures inherit the chapter palette, including when enlarged. */
 .page .prose > figure { margin-block: 32px; }
@@ -56,6 +57,9 @@ html:has(.figure-view[open]) { overflow: hidden; }
 .gi .gi-n { font-variant-numeric: tabular-nums; }
 .gi .gi-mono { font-family: monospace; }
 .gi .gi-ground { fill: var(--ground); }
+.gi .gi-rim { stroke: var(--head); }
+.gi .gi-edge { stroke: var(--meta); }
+.gi .gi-cut { stroke: var(--ground); fill: none; }
 .gi .gi-sec { fill: color-mix(in oklab, var(--text) 36%, var(--meta)); }
 .gi :is(.gi-grid, .gi-box, .gi-axis, .gi-secl) { stroke: var(--meta); fill: none; }
 .gi .gi-grid { stroke-opacity: .35; }
