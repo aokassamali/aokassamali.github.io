@@ -9,17 +9,19 @@ for (const image of post.querySelectorAll('a[href$=".html"] > img')) {
   if (!/^\/writing\/[\w-]+\/assets\/[\w-]+\.html$/.test(path) ||
       image.getAttribute('src') !== path.replace(/\.html$/, '.png')) continue;
   const frame = document.createElement('iframe');
+  if (path.endsWith('/replay.html')) frame.id = 'replay';
   frame.title = image.alt;
   frame.loading = 'lazy';
   frame.height = '600';
   frame.onload = () => {
     const chart = frame.contentDocument?.querySelector('main');
     if (!chart) return frame.replaceWith(link);
+    frame.title = frame.contentDocument.title || image.alt;
     const root = document.documentElement;
     const sync = () => { frame.contentDocument.documentElement.dataset.ch = root.dataset.ch; };
     sync();
     new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ['data-ch'] });
-    new ResizeObserver(() => { frame.height = String(chart.offsetHeight); }).observe(chart);
+    new ResizeObserver(() => { frame.height = String(Math.ceil(chart.getBoundingClientRect().height)); }).observe(chart);
   };
   frame.src = path;
   link.replaceWith(frame);
